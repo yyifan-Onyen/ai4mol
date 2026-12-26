@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>LigOpt · 跨任务策略评测</title>
+<style>
+:root{--ink:#142e35;--dim:#54696a;--sea:#066f64;--dark:#103b40;--cold:#759da8;--warm:#a44319;--pale:#e9f4ef;--edge:#d4dfdc;--paper:#fff;--back:#f0f3f0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--ink);background:var(--back);font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;line-height:1.25}h2{font-size:21px;line-height:1.35}h3{font-size:16px}small,.dim{color:var(--dim);font-size:13px}small{display:block}a{color:var(--sea);text-underline-offset:4px}button,select,input{color:inherit;border:1px solid #c4d3d0;background:white;font:inherit;font-size:14px;padding:7px 12px;border-radius:9px;cursor:pointer}button:hover,select:hover{border-color:var(--sea)}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d79631;outline-offset:3px}button[aria-pressed=true],button.primary{background:var(--sea);border-color:var(--sea);color:white}button:disabled{cursor:default;opacity:.5}button.row{padding:2px 5px;font-size:inherit;border-color:transparent;text-align:left;border-radius:5px}button.row:not([aria-pressed=true]){background:transparent;color:var(--sea);text-decoration:underline;text-underline-offset:3px}button.row:hover{border:1px solid var(--sea)}
+header,.bar,.stats,.tools,.headings,.split,.pair,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.headings,header,.label{justify-content:space-between}header{padding:18px 0}.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}.brand svg{width:35px}.kicker{font:600 12px/1.5 ui-monospace,monospace;color:var(--sea);letter-spacing:.09em}
+main{max-width:1370px;padding:0 clamp(14px,3vw,40px) 56px;margin:auto}.panel{margin:17px 0;border:1px solid var(--edge);border-radius:17px;background:var(--paper);padding:clamp(15px,2vw,28px)}.hero{background:var(--dark);color:white;padding:clamp(20px,3vw,36px);margin-top:0}.hero .kicker{color:#a2e7d1}.hero h1{margin:9px 0 14px}.hero p{max-width:900px;color:#d9e7df}.hero small{color:#c4e3db}.hero b{color:#b0efd2}.hero .stats{margin-top:24px;border-top:1px solid #427477;padding-top:18px}.stats{gap:12px;align-items:stretch}.stats>div{flex:1;min-width:130px}.stats strong{font-size:28px;display:block;line-height:1.35;letter-spacing:-.02em}.stats.light{margin:14px 0}.stats.light>div{border:1px solid var(--edge);border-radius:10px;padding:12px}.stats.light strong{font-size:23px}.tools{gap:7px}.headings{margin-bottom:16px}.headings small,.label small{margin-top:3px}.scroll{overflow-x:auto;scrollbar-width:thin}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}td,th{padding:9px;border-bottom:1px solid var(--edge);white-space:nowrap}td:first-child,th:first-child{text-align:left}th{font-weight:500;font-size:13px;background:#f3f7f5;color:var(--dim)}tr.sel td{background:#ebf6f2}tbody tr[data-key],tbody tr[data-arm]{cursor:pointer}tbody tr[data-key]:hover td,tbody tr[data-arm]:hover td{background:#f9f5e8}.good{color:var(--sea);font-weight:650}.bad{color:var(--warm)}.note{padding:13px 16px;background:#f1f5f4;color:#344e51;border-radius:9px;margin-top:15px;font-size:14px}.notice{border-left:3px solid #d69350;background:#fdf5ea}.compare{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:20px}.compare>*,.pair>*,.split>*{min-width:0}.insight{border:1px solid var(--edge);border-radius:12px;padding:18px}.insight h3{font-size:18px}.insight .num{font-size:31px;font-weight:650;letter-spacing:-.04em}.insight small{margin:7px 0}.insight p{font-size:14px}.track{position:relative;display:inline-block;width:95px;height:9px;background:#e0e8e8;border-radius:5px;margin-right:12px;overflow:hidden;vertical-align:middle}.track i{position:absolute;display:block;top:0;bottom:0;left:0;background:#85b5be}.track i+i{background:#087e6d}.legend:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:#85b5be;margin:0 4px}.legend.b:before{background:#087e6d}.target{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:14px}.target button{display:flex;justify-content:space-between;background:#f5f9f7;font-size:13px;gap:6px}.target button[aria-pressed=true]{color:white;background:var(--sea)}
+#lookup{max-width:230px;width:100%;cursor:text}#caseGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}#caseGrid .scroll{max-height:655px}#caseGrid th{position:sticky;top:0}#caseGrid td{padding:8px 6px;font-size:13px}#caseGrid article{min-width:0;border:1px solid var(--edge);border-radius:12px;padding:16px}#detail h3,code,.wrap{overflow-wrap:anywhere}#detail .label{margin:4px 0 12px}.pair{gap:8px}.pair>div,.split>div{flex:1}.pair img{width:100%;height:auto;display:block}code{font:12px/1.5 ui-monospace,monospace;display:block;padding:10px;background:#f2f6f4;border-radius:8px;margin:9px 0}.seeds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seeds>div{text-align:center;border-radius:7px;padding:6px 2px;background:#f3f5f4}.seeds small{font-size:12px}.steps{margin:8px 0;font-size:13px}details{margin-top:12px}summary{cursor:pointer;color:var(--sea);font-weight:600}.tool{display:grid;grid-template-columns:22px auto 1fr;gap:7px;align-items:center;border-bottom:1px solid #e0e7e5;font-size:12px;padding:4px 0}.tool span:nth-child(2){font-family:monospace;overflow-wrap:anywhere}.tool span:last-child{text-align:right;overflow-wrap:anywhere}.split{align-items:flex-start;gap:26px}.split h3{margin:8px 0}.foot{font-size:13px;color:var(--dim)}.weight{width:100%;display:grid;grid-template-columns:75px 1fr 58px;gap:10px;align-items:center}.weight i{height:8px;background:#aad5c5;border-radius:4px}.weight i.neg{background:#e0ab88}#paper{display:none}
+@media(max-width:980px){.compare,#caseGrid{grid-template-columns:minmax(0,1fr)}#caseGrid .scroll{max-height:320px}.split{display:block}.split>div+div{margin-top:20px}.stats>div{min-width:34%}}
+@media(max-width:540px){body{font-size:14px}.panel{margin:12px 0}.hero{margin-top:0}.brand{font-size:15px}.tools>*{font-size:13px;padding:6px 8px}.tools{gap:5px}.stats strong{font-size:23px}h2{font-size:19px}.track{display:none}.seeds{grid-template-columns:repeat(2,1fr)}#caseGrid article{padding:11px}.pair{display:block}.target{grid-template-columns:1fr 1fr}.tool{grid-template-columns:22px minmax(0,1fr)}.tool span:last-child{grid-column:2;text-align:left}.stats.light strong{font-size:20px}.label small{max-width:100%}}
+@page{size:A4;margin:14mm 13mm}
+@media print{body{font-size:13px;line-height:1.6;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{display:none}#paper{display:block}.paper{break-after:page}.paper:last-child{break-after:auto}.paper header{border-bottom:1px solid var(--edge);padding:0 0 11px;margin-bottom:18px}.paper h1{font-size:26px;margin:10px 0 14px}.paper h2{font-size:17px;margin:20px 0 9px}.paper p{margin:6px 0}.paper table{font-size:12px}.paper th,.paper td{font-size:12px;padding:4px 7px}.paper .note{font-size:12px;margin-top:12px}.paper .stats.light strong{font-size:21px}.paper .stats.light>div{padding:9px}.paper .stats>div{min-width:0}.paper footer{margin-top:14px;padding-top:8px;border-top:1px solid var(--edge);font-size:11px;color:var(--dim)}.paper small{font-size:12px}.paper .pair img{height:150px;object-fit:contain}.paper .pair{display:flex}.paper .seeds{grid-template-columns:repeat(4,1fr)}}
+#pool .split>div{min-width:0}#wide-detail{margin-top:18px}#wide-detail .pair>div{min-width:0}#wide-detail h3{overflow-wrap:anywhere}</style></head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g stroke="#086c61" stroke-width="2.8" fill="none"><path d="M4 20L13 7L27 9L32 22L20 30Z"/><path d="M4 20L21 17L27 9M21 17L20 30"/></g><circle cx="21" cy="17" r="5" fill="#ba5c32"/><circle cx="4" cy="20" r="3.5" fill="#086c61"/></svg>LigOpt <span class="dim">/ 跨任务评测</span></div><div class="tools"><a href="#cohorts">策略</a><a href="#inspect">分子</a><a href="#learn">学习</a><a href="#abl">ABL1</a><button id="print">打印报告</button></div></header>
+<section class="panel hero" id="hero"></section>
+<section class="panel" id="cohorts">
+<div class="headings"><div><h2>同一批任务，比较每版策略</h2><small>点击表格中的策略，查看与无经验版本逐任务配对的差异。</small></div><div class="tools" id="scope"><button data-scope="validation">验证</button><button data-scope="reserved">主留出</button><button data-scope="stress">外部压力</button></div></div>
+<div class="compare"><div><div class="scroll"><table id="table"></table></div><small style="margin-top:10px"><span class="legend">搜索达标</span> <span class="legend b">搜索和三次复核均达标</span>　宏平均让每个靶点权重相同。</small></div><div class="insight" id="paired"></div></div>
+<div id="targets" class="target"></div><div class="note" id="context"></div></section>
+<section class="panel" id="inspect"><div class="headings"><div><h2>逐个检查提交分子</h2><small id="found" role="status"></small></div>
+<div class="tools"><select id="arm" aria-label="策略版本"></select><select id="outcome" aria-label="复核结果"><option value="all">全部结果</option><option value="pass">全部达标</option><option value="lost">仅搜索达标</option><option value="win">新增通过</option><option value="loss">丢失通过</option><option value="base">保留母体</option></select><input type="search" placeholder="靶点或任务编号" id="lookup" aria-label="靶点或任务编号"><button id="save">导出筛选 CSV</button></div></div>
+<div id="caseGrid"><div class="scroll"><table><thead><tr><th>任务</th><th>搜索</th><th>最差复核</th><th>结论</th></tr></thead><tbody id="cases"></tbody></table></div><article id="detail" aria-live="polite"></article></div></section>
+<section class="panel" id="learn"><div class="headings"><h2>经验如何改变编辑排序</h2><select aria-label="查看策略权重" id="weights"></select></div><div class="split"><div id="training"></div><div id="explain"></div></div><div id="gate"></div></section>
+<section class="panel" id="abl"><div class="headings"><div><h2>ABL1 · 同一母体的复核</h2><small>原任务的单独演示。各策略均先提交，随后进行三次配对复核和一次高强度复核。</small></div></div><div class="scroll" id="examples"></div><div id="exampleContext" class="note"></div></section>
+<section id="wide" class="panel" hidden></section>
+<section id="pool" class="panel" hidden></section>
+<section id="cost" class="panel"></section>
+<footer class="foot">LigOpt · 本地 FastMCP · 固定受体 Vina 计算。结果未验证实验活性、稳定性、选择性或合成可行性。此处的跨任务数据按项目协议适配，不能当作官方基准成绩。</footer>
+</main><div id="paper"></div>
+<script>
+"use strict";
+const d=/*STUDY*/;
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const n=x=>x.toLocaleString("en-US"),fmt=x=>x==null?"—":(x>0?"+":"")+x.toFixed(3),rate=x=>x==null?"—":(100*x).toFixed(1)+"%",pp=x=>x==null?"—":(x>0?"+":"")+(100*x).toFixed(1);
+const label=a=>a==="original"?"原始三轮":a==="fixed"?"固定采集":a==="v0"?"v0 无经验":a,flag=b=>b?"达标":"未达标",count=r=>r.passed+"/"+r.tasks;
+const S=d.summary,A=d.arms,V=d.selected,U=d.usage,P=d.protocol,main=S.reserved[V],ref=S.reserved.v0;
+const area={reserved:"主留出",validation:"验证",stress:"外部压力"},w=P.waves;
+const variant=P.harness_contract==="full-preflight-v1"?"完整约束预检":"首轮预检";
+const focus=V==="v0"?"v"+w:V,comparison=S.reserved[focus];
+const title=V==="v0"?"验证集没有选出可升级的策略":"验证集选定 "+V+"，主留出 "+count(main)+" 项通过";
+const lead=V==="v0"?"保留 v0。在 "+ref.targets+" 个主留出靶点上，v0 通过 "+count(ref)+" 项，逐批更新的 "+focus+" 通过 "+count(comparison)+" 项。相对 v0，"+focus+" 新增 "+comparison.vs_cold.wins+" 项、丢失 "+comparison.vs_cold.losses+" 项。":"在 "+main.targets+" 个主留出靶点上，无经验版本通过 "+count(ref)+" 项，验证选定版通过 "+count(main)+" 项。相对无经验版本，新增 "+main.vs_cold.wins+" 项、丢失 "+main.vs_cold.losses+" 项。";
+const description="改善量为母体分数减去候选分数，单位为 kcal/mol。分子必须满足原约束，搜索和三次提交后配对复核都须改善至少 "+P.threshold+"。保留母体和计算失败均计入分母。";
+const roster=a=>{const v=Number(a.slice(1));return a==="fixed"?"仅用 v0 采集，合并拟合一次":v===0?"几何与多样性先验":v<=w?("前 "+v+" 批累计搜索反馈"):v===w+1?"三个训练种子的中位收益":"三个训练种子的最差收益"};
+function cards(items,cls=""){return '<div class="stats '+cls+'">'+items.map(([a,b,c])=>'<div><small>'+a+'</small><strong>'+b+'</strong>'+(c?'<small>'+c+'</small>':"")+'</div>').join("")+'</div>'}
+function table(head,rows){return '<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table>'}
+function metric(x){return '<span class="'+(x>=P.threshold?"good":x<0?"bad":"")+'">'+fmt(x)+'</span>'}
+$("hero").innerHTML='<div class="kicker">LIGOPT　/　RSI　　·　　'+variant+'　　·　　LOCAL MCP</div><h1>'+title+'</h1><p>'+lead+'</p>'+cards([
+ ["经验任务",d.policies["v"+w].tasks,d.policies["v"+w].targets+" 个训练靶点"],
+ ["验证选定",V,"验证集通过 "+count(S.validation[V])],
+ ["主留出联合通过",count(main),"靶点等权 "+rate(main.macro_pass)],
+ ["模型请求",U.api_requests,n(U.tools)+" 次工具调用"]]);
+let scope="reserved",arm=V,task=null,target=null,filtered=[];
+const options=A.map(a=>'<option value="'+a+'">'+label(a)+'</option>').join("");
+$("arm").innerHTML=options;$("weights").innerHTML=options;$("weights").value="v"+w;
+function stacked(r){return '<span class="track"><i style="width:'+rate(r.search_pass/r.tasks)+'"></i><i style="width:'+rate(r.passed/r.tasks)+'"></i></span>'+r.search_pass+' / '+r.passed}
+function summary(){
+ const g=S[scope],x=g[arm],y=arm==="v0"?x.vs_fixed:x.vs_cold,z=x.vs_fixed;
+ const against=arm==="v0"?"固定采集":"v0";
+ document.querySelectorAll("[data-scope]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.scope===scope));
+ $("arm").value=arm;
+ $("table").innerHTML='<thead><tr><th>策略</th><th>搜索 / 联合</th><th>联合通过</th><th>靶点等权</th><th>最差 Δ 均值</th><th>保留母体</th></tr></thead><tbody>'+
+ A.map(a=>{const r=g[a];return '<tr data-arm="'+a+'" class="'+(a===arm?"sel":"")+'"><td><button class="row" aria-pressed="'+(a===arm)+'" title="'+roster(a)+'">'+label(a)+(a===V?" ◂":"")+'</button></td><td>'+stacked(r)+'</td><td>'+count(r)+'</td><td>'+rate(r.macro_pass)+'</td><td>'+fmt(r.macro_worst)+'</td><td>'+r.baseline_returned+'</td></tr>'}).join("")+'</tbody>';
+ $("paired").innerHTML='<div class="kicker">'+area[scope]+'　/　'+x.targets+' 个靶点</div><h3>'+label(arm)+' 与 '+against+' 的差异</h3><div class="num">'+pp(y.difference)+' <small style="display:inline">个百分点</small></div><small>靶点等权通过率差异的 95% 重采样区间<br>'+pp(y.lower)+' 至 '+pp(y.upper)+' 个百分点</small><p>新增通过 <b>'+y.wins+'</b>，丢失通过 <b>'+y.losses+'</b>。两版均通过 '+y.both+'，均未通过 '+y.neither+'。</p><small>有 '+y.changed+' 个任务改变了提交结构。'+(arm==="fixed"||arm==="v0"?"":"与固定采集对照相比，新增 "+z.wins+"，丢失 "+z.losses+"。")+'</small>';
+ $("context").textContent=(scope==="stress"?"外部压力测试采用 DOCKSTRING 的 9 个靶点。每个靶点重复使用同一组 3 个起始分子，其中 1 个未指明构型，两个构型分开计入，每靶点共 4 项。这些任务存在关联。":scope==="reserved"?"主留出采用 MolGenBench 的独立靶点和骨架。版本已在验证集锁定，此页比较不会修改选定版本。":"仅使用这一组任务决定是否升级。表中 ◂ 指向最终选定版本。")+" 最差 Δ 均值先取每个任务三次复核中最小的改善量，再按靶点等权平均。"+description;
+ $("targets").innerHTML=Object.entries(x.by_target).map(([t,r])=>'<button data-t="'+esc(t)+'" aria-pressed="'+(target===t)+'" title="筛选本靶点"><b>'+esc(t)+'</b><span>'+count(r)+'</span></button>').join("");
+ cases();
+}
+function displayID(r){return r.task_id.replace(/^molgenbench_/,"").replace(/^dockstring_/,"")}
+function cases(){
+ const match=$("lookup").value.trim().toLowerCase(),filter=$("outcome").value;
+ const base=new Map(d.rows.filter(r=>r.scope===scope&&r.arm==="v0").map(r=>[r.task_id,r.passed]));
+ filtered=d.rows.filter(r=>r.scope===scope&&r.arm===arm&&(!target||r.target===target)&&r.task_id.toLowerCase().includes(match)&&(
+ filter==="all"||filter==="pass"&&r.passed||filter==="lost"&&r.search_pass&&!r.passed||filter==="base"&&r.baseline_returned||
+ filter==="win"&&r.passed&&!base.get(r.task_id)||filter==="loss"&&!r.passed&&base.get(r.task_id)));
+ if(!filtered.some(r=>r.task_id===task))task=filtered.find(r=>r.passed)?.task_id||filtered[0]?.task_id;
+ $("found").textContent=area[scope]+" · "+label(arm)+(target?" · "+target:"")+" · "+filtered.length+" 项。点击一行查看结构和工具调用。";
+ $("save").disabled=!filtered.length;
+ $("cases").innerHTML=filtered.map(r=>'<tr data-key="'+esc(r.task_id)+'" class="'+(r.task_id===task?"sel":"")+'"><td><button class="row" aria-pressed="'+(r.task_id===task)+'">'+esc(displayID(r))+'</button></td><td>'+metric(r.search_delta)+'</td><td>'+metric(r.worst)+'</td><td>'+(r.passed?'<span class="good">全部达标</span>':r.status!=="completed"?"执行失败":r.baseline_returned?"保留母体":r.search_pass?"仅搜索":"未达标")+'</td></tr>').join("");
+ if(!filtered.length){$("detail").innerHTML='<p>没有符合条件的任务。</p><button id="reset">清除筛选</button>';$("reset").onclick=()=>{reset();summary()};return}
+ const r=filtered.find(r=>r.task_id===task);
+ let view='<div class="label"><h3>'+esc(displayID(r))+'</h3><small>'+label(arm)+' · '+esc(r.selected||"未提交")+'</small></div>';
+ if(r.status==="completed"){
+   view+='<div class="pair"><div><small>起始分子</small><img alt="起始分子" src="'+d.images[r.initial_smiles]+'"></div><div><small>提交分子</small><img alt="提交分子" src="'+d.images[r.selected_smiles]+'"></div></div>';
+   view+='<div class="seeds"><div><small>搜索 2026</small>'+metric(r.search_delta)+'</div>'+r.checks.map(c=>'<div><small>复核 '+c.seed+'</small>'+metric(c.delta)+'</div>').join("")+'</div>';
+   view+='<p class="steps">搜索分数 '+fmt(r.baseline_score)+' → '+fmt(r.candidate_score)+' kcal/mol。分子量 '+r.mw.toFixed(1)+'，QED '+r.qed.toFixed(3)+'，相似度 '+r.similarity.toFixed(3)+'。</p>';
+   if(r.steps.length)view+='<small>提交路径 · 按当步父分子的原子索引，从 0 起算</small>'+r.steps.map(x=>'<div class="steps">'+esc(x.parent)+' → '+esc(x.candidate)+'　'+esc(x.operation)+' #'+x.atom+'　'+esc(x.fragment)+'　Δ '+fmt(x.delta)+'</div>').join("");
+   else view+='<p class="steps">没有找到分数更低的合规结构，保留起始分子。</p>';
+   view+='<code>'+esc(r.selected_smiles)+'</code><button id="sdf" class="primary">导出此结构 SDF</button>';
+ }else view+='<p>该任务未完成，完整判据计为未通过。详见轨迹归档。</p>';
+ view+='<details id="trail"><summary>展开 '+r.calls+' 次工具调用</summary>'+r.actions.map(([name,tag],i)=>'<div class="tool"><span>'+(i+1)+'</span><span>'+esc(name)+'</span><span>'+esc(tag)+'</span></div>').join("")+'<small>tool_calls.jsonl · SHA-256</small><code>'+esc(r.tool_sha256)+'</code></details>';
+ $("detail").innerHTML=view;
+ if($("sdf"))$("sdf").onclick=()=>save(r.key+".sdf",d.poses[r.key],"chemical/x-mdl-sdfile");
+}
+// Preserve the content chosen on each click. Space out successive Blob downloads so a
+// burst of user actions does not silently lose files in Chromium.
+let pendingSave=Promise.resolve();
+function save(name,contents,mime){
+ const blob=new Blob([contents],{type:mime});
+ pendingSave=pendingSave.then(()=>{
+  const a=document.createElement("a");
+  a.download=name;
+  a.href=URL.createObjectURL(blob);
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return new Promise(done=>setTimeout(done,160));
+ });
+}
+function reset(){target=null;$("lookup").value="";$("outcome").value="all"}
+$("save").onclick=()=>{
+ const fields=["task_id","target","scope","arm","status","selected","search_delta","worst","passed","selected_smiles","tool_sha256"];
+ const quote=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+ save(scope+"-"+arm+".csv",[fields.join(","),...filtered.map(r=>fields.map(k=>quote(r[k])).join(","))].join("\r\n")+"\r\n","text/csv;charset=utf-8")
+};
+$("print").onclick=()=>window.print();
+$("scope").onclick=e=>{const b=e.target.closest("[data-scope]");if(b){scope=b.dataset.scope;reset();summary()}};
+$("targets").onclick=e=>{const b=e.target.closest("[data-t]");if(b){const previous=target;reset();target=b.dataset.t===previous?null:b.dataset.t;summary()}};
+$("table").onclick=e=>{const row=e.target.closest("[data-arm]");if(row){arm=row.dataset.arm;summary()}};
+$("cases").onclick=e=>{const row=e.target.closest("[data-key]");if(row){task=row.dataset.key;cases();if(innerWidth<980)$("detail").scrollIntoView({block:"start"})}};
+$("lookup").oninput=cases;$("outcome").onchange=cases;$("arm").onchange=()=>{arm=$("arm").value;summary()};
+function criterion(b){return b?'<span class="good">满足</span>':'<span class="bad">未满足</span>'}
+function selectionTable(arms=A){
+ return table(["对照 → 新版","总通过数↑","等权通过率↑","最差 Δ 不降","运行质量","决定"],d.history.filter(t=>arms.includes("v"+t.challenger)).map(t=>["v"+t.incumbent+" → v"+t.challenger,criterion(t.more),criterion(t.macro),criterion(t.stable),criterion(t.reliable),t.advance?"晋级":"保留原版"]));
+}
+function trainTable(arms=A){
+ return table(["策略","靶点","任务","标签","训练信息"],arms.map(a=>{const p=d.policies[a];return [label(a),p.targets,p.tasks,p.observations,roster(a)]}));
+}
+function weights(){
+ const a=$("weights").value,p=d.policies[a],data=Object.entries(p.weights).filter(([k])=>k.startsWith("fragment/"));
+ const max=Math.max(.01,...data.map(([,v])=>Math.abs(v)));
+ $("explain").innerHTML='<h3>'+label(a)+' · 片段系数</h3><small>条长表示系数绝对值。绿色为正，橙色为负。实际顺序还受位点、距离、拥挤度和已尝试编辑影响。</small>'+
+ data.map(([k,v])=>'<div class="weight"><span>'+esc(k.slice(9).replace("[*]","")||"其他")+'</span><i class="'+(v<0?"neg":"")+'" style="width:'+rate(Math.abs(v)/max)+'"></i><span>'+fmt(v)+'</span></div>').join("")+
+ '<small>系数只用于排序，不能当作亲和力预测。经验摘要 SHA-256</small><code>'+esc(p.sha256)+'</code>'+
+ '<button id="policy">导出 '+label(a)+' 策略 JSON</button>';
+ $("policy").onclick=()=>save(a+"-policy.json",d.policy_files[a],"application/json");
+}
+const trainingNote="每个训练批次的第二个编辑位用于探索。学习信号来自当前编辑相对实际父分子的改善量，截断在 −1 至 +1 之间。约束拒绝记为 −1，程序或对接失败没有活性标签。任务内去均值后按靶点等权拟合岭回归。";
+const gateNote="只有验证集上的联合通过数和靶点等权通过率同时提高，最差复核改善量的等权均值不下降，失败任务不增加，且没有工具错误、重复评估和模型请求，才接受新策略。固定采集仅作对照。";
+$("training").innerHTML='<div class="scroll">'+trainTable()+'</div><p class="note">'+trainingNote+'</p>';
+$("gate").innerHTML='<h3 style="margin:20px 0 8px">每次升级都要过同一组验证条件</h3><div class="scroll">'+selectionTable()+'</div><p class="note">'+gateNote+'</p>';
+$("weights").onchange=weights;
+const high="2027 的高强度复核沿用 ABL1 原流程，搜索强度为 4。其他四列的搜索强度为 2。高强度结果单列，不回写策略和搜索排名。";
+function exampleTable(arms=A){
+ return table(["策略","锁定","搜索","复核 2027","2028","2029","高强度","达标次数"],arms.map(a=>d.abl1[A.indexOf(a)]).map((r,i)=>[label(arms[i]),esc(r.selected),metric(r.search_delta),...r.trials.map(metric),metric(r.high_delta),r.trials.filter(v=>v>=P.threshold).length+"/3"]));
+}
+const aselect=d.abl1[A.indexOf(V)],abase=d.abl1[0];
+const aboutA="同一个 ABL1 母体在搜索和三次复核中的参考姿势 RMSD 依次为 "+[abase.search_rmsd,...abase.review_rmsd].map(x=>x.toFixed(2)).join("、")+" Å。高强度复核为 "+abase.high_rmsd.toFixed(2)+" Å。母体姿势变化较大，单种子的分数差异不稳。";
+$("examples").innerHTML=exampleTable();
+$("exampleContext").textContent=high+" "+aboutA+" 此处的候选编号只在各自运行内有效。";
+const wideNote="每版从同一母体开始，依次提出最多 32、20、12 个编辑，分配 8、5、3 个新对接。每轮最多保留两个母体。初筛达标的前三名与起点用单独的 2030 种子比较，决选也要改善至少 0.5 kcal/mol，按两次改善中较低者排序。没有合格者就保留起点。";
+const wideReview="锁定后用 2027、2028、2029 复核，再对 2027 提高搜索强度。复用相同种子的高强度结果是敏感性分析。三轮流程调用本地领域工具，和跨靶点评测使用不同的提案及计算预算。";
+function wideTable(interactive){
+ return table(["策略","锁定","搜索","决选","2027","2028","2029","高强度","全通过"],d.wide.map(r=>[interactive?'<button class="row" data-wide="'+esc(r.arm)+'">'+label(r.arm)+'</button>':label(r.arm),esc(r.selected),metric(r.search_delta),metric(r.selection_delta),...r.trials.map(metric),metric(r.high_delta),r.all_pass?'<b class="good">是</b>':"否"]));
+}
+function finalTable(arm){
+ const rows=d.finalists[arm];
+ return rows.length?table(["决选分子","搜索 Δ","决选 Δ","结论"],rows.map(r=>[esc(r.id),metric(r.primary),metric(r.second),r.second>=P.threshold?"双次达标":"未通过决选"])):"<small>没有新分子入围决选。</small>";
+}
+function showWide(arm){
+ const r=d.wide.find(x=>x.arm===arm);
+ document.querySelectorAll("[data-wide]").forEach(b=>{const chosen=b.dataset.wide===arm;b.setAttribute("aria-pressed",chosen);b.closest("tr").classList.toggle("sel",chosen)});
+ $("wide-detail").innerHTML='<div class="pair"><div><img alt="三轮提交结构" src="'+d.images[r.selected_smiles]+'"></div><div><h3>'+label(arm)+' · '+r.chain.join(" → ")+'</h3><small>合规 '+r.eligible+' / '+r.proposals+' · 约束拒绝 '+r.constraints+' · 重复 '+r.duplicates+' · 无效 '+r.invalid+'</small><p>'+r.calls+' 次领域工具调用，计入 '+r.worker_calls+' 次对接，其中搜索 '+r.search_cost+' 次、决选 '+r.selection_cost+' 次、复核 '+r.review_cost+' 次、高强度 '+r.high_cost+' 次。</p><code>'+esc(r.selected_smiles)+'</code><small>工具记录 SHA-256</small><code>'+esc(r.tool_sha256)+'</code></div></div><div class="scroll">'+finalTable(arm)+'</div>';
+}
+if(d.wide){
+ $("wide").hidden=false;
+ $("wide").innerHTML='<div class="headings"><h2>ABL1 · 扩大到三轮搜索</h2><div class="tools"><button id="wide-csv">导出三轮 CSV</button><button id="wide-sdf">导出三轮 SDF</button></div></div><p>'+wideNote+'</p><p class="note">'+wideReview+'</p><small>选择一个策略查看提交路径。每行代表同一个 ABL1 案例的一次策略试验。</small><div class="scroll">'+wideTable(true)+'</div><div id="wide-detail" aria-live="polite"></div>';
+ $("wide").onclick=e=>{const b=e.target.closest("[data-wide]");if(b)showWide(b.dataset.wide)};
+ $("wide-csv").onclick=()=>save("wide.csv",d.wide_files["wide.csv"],"text/csv;charset=utf-8");
+ $("wide-sdf").onclick=()=>save("wide.sdf",d.wide_files["wide.sdf"],"chemical/x-mdl-sdfile");
+ showWide(V);
+}
+const q=d.pool;
+const poolRoles={primary:"初筛",second:"决选",stability1:"排序复算 1",stability2:"排序复算 2",trial1:"原复核 1",trial2:"原复核 2",trial3:"原复核 3",effort4:"高强度",new1:"新种子 1",new2:"新种子 2",new3:"新种子 3"};
+function poolTable(){
+ return table(["阶段","种子","强度","对接数","母体分数","母体 RMSD · Å","锁定 Δ"],Object.entries(q.stages).map(([k,r])=>[poolRoles[k],q.seeds[k][0],q.seeds[k][1],r.evaluated,fmt(r.baseline),r.rmsd==null?"—":r.rmsd.toFixed(2),metric(q.gains[k])]));
+}
+function poolIntro(){
+ return "八组产生 "+q.unique+" 个不同的合规结构，剔除 "+q.omitted+" 个曾提交或预检不通过的结构。剩余 "+q.tested+" 个中有 "+(q.tested-q.prior_shortlisted)+" 个从未入围。"+q.stages.primary.passed+" 个通过首轮，"+q.both+" 个通过两轮，其中 "+q.missed.length+" 个在原八组里从未入围。";
+}
+function poolOutcome(){
+ if(q.nearest) return "保留起点。按两轮中较小的改善量排序，最接近阈值的 "+esc(q.nearest.id)+" 从 "+fmt(q.nearest.primary)+" 降至 "+fmt(q.nearest.second)+" kcal/mol，仍未达标。下表的 0 表示保留起点。";
+ return q.selected==="c0000"?"没有新结构符合锁定条件，保留起点。下表的 0 代表同一分子。":"锁定 "+q.selected+" 后未重新选择。原三次复核及高强度检查"+(q.original_pass?"均通过":"未全部通过")+"，三个额外种子"+(q.fresh_pass?"均通过":"未全部通过")+"。"+(q.all_pass?"所有种子都达到阈值，仍需实验验证。":"不满足全部计算条件。");
+}
+function poolPair(){
+ const mol=q.nearest||q;
+ const name=q.nearest?"未达标示例 · "+esc(mol.id):"单独核查锁定 · "+esc(q.selected);
+ return '<div class="pair"><div><small>起始分子 · c0000</small><img alt="起始分子" src="'+d.images[q.baseline_smiles]+'"></div><div><small>'+name+'</small><img alt="'+name+'" src="'+d.images[mol.smiles]+'"></div></div><code>'+esc(mol.smiles)+'</code>';
+}
+const poolRule="只在初筛和决选都改善至少 0.5 kcal/mol 的结构中，用前四次改善的最小值排序，至多锁定一个。后七次计算只核对锁定结果。此处扩大了预算，不能计作原流程命中或独立靶点验证。";
+if(q){
+ $("pool").hidden=false;
+ $("pool").innerHTML='<div class="headings"><h2>ABL1 · 补查未入围分子</h2><div class="tools"><button id="pool-csv">完整候选 CSV</button><button id="pool-sdf">锁定结构 SDF</button></div></div><p>'+poolIntro()+'</p><p class="note">'+poolOutcome()+'</p><div class="split"><div class="scroll">'+poolTable()+'</div><div>'+poolPair()+'<p>'+poolRule+'</p><small>使用 '+q.calls+' 次本地计算，其中 '+q.shared+' 次复用完全一致的输入。失败 '+q.failed+' 次。原始记录位于 traces.zip 的 pool 文件夹。</small></div></div>';
+ $("pool-csv").onclick=()=>save("pool.csv",d.pool_files["pool.csv"],"text/csv;charset=utf-8");
+ $("pool-sdf").onclick=()=>save("locked.sdf",d.pool_files["locked.sdf"],"chemical/x-mdl-sdfile");
+}
+const workload="统计包括滚动采集、固定采集和全部验证、留出任务，另计训练校准。各版都按调用数结算对接预算。底层按任务、分子、种子、输入哈希和软件版本匹配缓存，重复输入可以共享一次计算。本表不含 ABL1 演示、历史模型任务和排错试跑。";
+const toolsNote="已用封存计算记录逐步重放 "+n(U.runs)+" 次搜索，比对工具日志、编辑决策、分子轨迹和最终结构。工具异常 "+U.tool_errors+" 次，重复评估 "+U.cached+" 次，未完成 "+U.failed+" 项。搜索与复核中的计算失败 "+U.workers_failed+" 次，训练校准失败 "+U.calibration_failed+" 次。";
+const usageCards=cards([["工具调用",n(U.tools),n(U.submissions)+" 次明确提交"],["搜索与复核对接",n(U.attempts),n(U.review_pairs)+" 对复核结果"],["额外训练校准",n(U.calibration),"种子 "+P.calibration.seeds.join("、")],["去重后输入",n(U.unique),"包含训练校准"]],"light");
+$("cost").innerHTML='<h2>运行成本与可追溯性</h2>'+usageCards+'<p>'+toolsNote+'</p><p class="dim">'+workload+'</p><details><summary>复现信息</summary><small>任务划分 SHA-256</small><code>'+esc(P.split_sha256)+'</code><small>执行引擎 SHA-256</small><code>'+esc(P.engine_sha256)+'</code><small>训练与评测脚本 SHA-256</small><code>'+esc(P.driver_sha256)+'</code><p>每个任务最多 5 次搜索对接、12 次提案、48 次工具调用和 6 次复核对接。配套 traces.zip 保存逐任务原始记录和版本信息。提交结构 SDF 使用搜索阶段的坐标。</p></details>';
+function pages(i,kind,heading,content,foot){return '<section class="paper"><header><div class="kicker">LIGOPT / RSI　 '+String(i).padStart(2,"0")+'　·　'+kind+'</div><small>'+variant+'　 / 　Vina '+esc(P.versions.vina)+'</small></header><h1>'+heading+'</h1>'+content+'<footer>'+foot+'</footer></section>'}
+function full(g,arms) {return table(["版本","任务","搜索通过","联合通过","等权通过率","最差 Δ 均值","母体","失败"],arms.map(a=>{const r=g[a];return [label(a)+(a===V?" ◂":""),r.tasks,r.search_pass,r.passed,rate(r.macro_pass),fmt(r.macro_worst),r.baseline_returned,r.failed]}))}
+function breakdown(g,arms){
+ return table(["靶点","任务",...arms.map(a=>a==="fixed"?"固定":a)],Object.keys(g.v0.by_target).map(t=>[esc(t),g.v0.by_target[t].tasks,...arms.map(a=>g[a].by_target[t].passed)]));
+}
+const effect=comparison.vs_cold,recursive=S.reserved["v"+w].vs_fixed;
+const interval="相对 v0，"+focus+" 的主留出等权通过率变化为 "+pp(effect.difference)+" 个百分点，描述性 95% 重采样区间为 "+pp(effect.lower)+" 至 "+pp(effect.upper)+" 个百分点。";
+const controlNote="用同样的 "+d.policies.fixed.tasks+" 个训练任务，v"+w+" 逐批更新，固定采集始终用 v0 生成经验再拟合一次。主留出中，v"+w+" 相对固定采集新增 "+recursive.wins+" 项通过、丢失 "+recursive.losses+" 项，改变了 "+recursive.changed+" 个提交结构。";
+const bounds="按靶点有放回配对重采样 "+n(d.bootstrap.samples)+" 次，每个靶点等权。主留出只有 "+ref.targets+" 个靶点，区间不代表外部有效性或药理活性。";
+const groups=Math.ceil((A.length-1)/6);
+function paperGroup(index){
+ const start=1+Math.floor(index*(A.length-1)/groups),end=1+Math.floor((index+1)*(A.length-1)/groups);
+ const arms=["v0",...A.slice(start,end)],offset=4*index;
+ const suffix=groups>1?" · "+(index+1)+"/"+groups:"";
+ return pages(offset+1,"RESULTS",title+suffix,'<p>'+lead+'</p>'+
+ cards([["验证选定",V],["v0 主留出",count(ref)],[focus+" 主留出",count(comparison)],["等权变化（百分点）",pp(effect.difference)]],"light")+
+ '<p class="note">'+description+'</p><h2>主留出 · MolGenBench</h2>'+full(S.reserved,arms)+
+ '<p>'+interval+'</p><h2>验证 · 决定是否升级</h2>'+full(S.validation,arms)+
+ '<p class="dim">◂ 标出验证选定版。每个任务先取三次复核改善量中的最小值，再按靶点等权平均。缺失的改善量不插补，失败任务仍计入通过率分母。</p>',
+ '项目内部适配。未验证实验活性、稳定性、选择性、毒性或合成可行性。')+
+ pages(offset+2,"LEARNING","跨任务学习的对象是编辑顺序",'<p>'+trainingNote+'</p><h2>各版经验来源</h2>'+trainTable(arms)+
+ '<p class="note">后两版只复用训练阶段提出的编辑及其真实父分子。增加种子 '+P.calibration.seeds.join("、")+'，与原搜索种子一起计算每项编辑的中位和最差收益。没有使用提交后复核、实验标签或留出结果。</p>'+
+ '<h2>每轮只与当前保留的版本对比</h2>'+selectionTable(arms)+'<p>'+gateNote+'</p>'+
+ '<h2>相同数据量下，滚动采集是否更好</h2><p>'+controlNote+'</p>',
+ '各版共享几何先验、分散编辑偏好、Vina 评分规则和单任务预算。没有更新语言模型权重。')+
+ pages(offset+3,"TARGETS","哪些靶点支持这一结论",'<p>'+bounds+'</p><h2>主留出 · 各靶点联合通过数</h2>'+breakdown(S.reserved,arms)+
+ '<p class="note">'+interval+'</p><h2>外部压力 · DOCKSTRING</h2>'+full(S.stress,arms)+
+ '<p>外部的 9 个靶点均使用同一组 3 个起始分子，其中 1 个未指定构型。两个构型全部保留，合计 36 个任务，不能当成 36 个独立化学系列。外部结果不参与训练或选版。</p>'+
+ '<h2>预算与运行复核</h2>'+usageCards+'<p class="dim">'+toolsNote+'</p>',
+ '各版使用相同的靶点和分子配对。去重后的输入数包含训练校准，未包含单独的 ABL1 演示。')+
+ pages(offset+4,"EXAMPLE","ABL1 · 改善能否在提交后重现",'<p>'+high+'</p><h2>同一起始分子的改善量 · kcal/mol</h2>'+exampleTable(arms)+
+ '<p class="note notice">'+aboutA+'</p><h2>验证选定版在 ABL1 的提交</h2><div class="pair"><div><small>起始分子 · c0000</small><img alt="起始分子" src="'+d.images[d.abl1_start]+'"></div><div><small>'+V+' · '+esc(aselect.selected)+'</small><img alt="验证选定版本" src="'+d.images[aselect.selected_smiles]+'"></div></div>'+
+ '<code>'+esc(aselect.selected_smiles)+'</code><p>候选编号只在各自运行内有效。ABL1 的每版均通过本地 FastMCP 搜索，模型请求为 0。历史 OpenAI nano 运行另有记录，结果分开解释。</p>'+
+ '<p class="dim">查阅轨迹时，先按策略与任务在 comparisons.csv 中找到 key，然后按相同的 key 核对 review.csv、tool_calls.csv 和 traces.zip。结构文件 submitted.sdf 采用锁定时的搜索姿势。</p>',
+ '选定策略 SHA-256　'+esc(d.policies[V].sha256));
+}
+$("paper").innerHTML=Array.from({length:groups},(_,i)=>paperGroup(i)).join("");
+if(d.wide){
+ const locked=d.wide.find(r=>r.arm===V),original=d.wide[0];
+ const best=d.finalists.v0[0];
+ const illustration=best?"v0 的首位候选 "+best.id+" 从初筛 "+fmt(best.primary)+" 变为决选 "+fmt(best.second)+" kcal/mol。":"";
+ const result=illustration+"全部列均达标的策略有 "+d.wide.filter(r=>r.all_pass).length+" / "+d.wide.length+" 个。所有策略使用同一靶点和起始分子，不能据此计算独立命中率。";
+ $("paper").insertAdjacentHTML("beforeend",pages(4*groups+1,"ROUNDS","ABL1 · 三轮搜索与提交前决选",'<p>'+wideNote+'</p><h2>三轮搜索锁定后的改善量 · kcal/mol</h2>'+wideTable(false)+'<p class="note notice">'+result+'</p><p>'+wideReview+'</p><h2>决选前后 · '+label(V)+'</h2>'+finalTable(V)+'<p>原始三轮中 '+original.eligible+' / '+original.proposals+' 个编辑合规，重复 '+original.duplicates+' 个，无效 '+original.invalid+' 个。'+label(V)+' 中 '+locked.eligible+' / '+locked.proposals+' 个编辑合规，重复 '+locked.duplicates+' 个，无效 '+locked.invalid+' 个。</p><p>三轮搜索单独保存到 wide.csv 与 wide.sdf，不参与跨靶点学习和晋级。</p>','原始三轮沿用默认编辑顺序，v0 仅使用几何与多样性先验，其他版本加入冻结的历史权重。'));
+}
+if(q){
+ $("paper").insertAdjacentHTML("beforeend",pages(4*groups+2,"POOL","ABL1 · 扩大候选池后是否有遗漏",'<p>'+poolIntro()+'</p><p class="note notice">'+poolOutcome()+'</p><h2>各阶段的母体表现与锁定结构改善量</h2>'+poolTable()+'<p>'+poolRule+'</p>'+poolPair()+'<p>RMSD 比较母体重对接姿势与晶体参考。较大偏差提醒我们，单次得分改善可能源于母体姿势变化。</p>','本页单列额外的预算。轨迹归档中可核对 pool/inputs.json、locked.json、pool.csv 及 locked.sdf。'));
+}
+summary();weights();
+</script></body></html>

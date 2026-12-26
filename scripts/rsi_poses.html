@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABL1 · 双种子结合姿势</title>
+<style>
+:root{color-scheme:light;--ink:#132b3d;--muted:#526779;--teal:#03695d;--line:#d9e2e9;--bad:#983d29}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f6;color:var(--ink);font:16px/1.65 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:1270px;margin:auto;padding:22px clamp(12px,3vw,40px) 40px}
+header,footer,.bar,.downloads,.legend{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between;font-weight:600;color:var(--teal);font-size:13px;letter-spacing:.06em}
+h1,h2,p{margin:.55em 0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.03em;line-height:1.25}h2{font-size:19px;line-height:1.45}
+button,select,a{font:inherit;font-size:14px;line-height:1.6;background:#fff;border:1px solid #bfcedd;border-radius:7px;color:#194d8a;cursor:pointer;padding:7px 10px;max-width:100%;text-decoration:none}
+button:hover,a:hover{background:#e6f6ff}:focus-visible{outline:3px solid #46b6d1;outline-offset:3px}
+label{display:inline-flex;align-items:center;gap:7px;max-width:100%;flex-wrap:wrap;font-size:14px}
+label input{accent-color:#07897a}
+.card{background:white;border-radius:15px;padding:18px 22px;margin:16px 0;border:1px solid var(--line)}
+.bar{gap:7px 12px}
+#workspace{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:18px;margin:15px 0;align-items:start}
+#workspace article{min-width:0;margin:0}
+.stage{background:#0f2231;color:#f4faff;overflow:hidden;border-radius:15px}
+.legend{padding:14px 17px 5px;justify-content:space-between}
+.legend label{font-weight:600}.legend i{display:inline-block;width:20px;height:4px;border-radius:3px}
+canvas{display:block;width:100%;height:clamp(275px,37vw,465px);cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.nav{background:#152d40;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:11px}
+.nav button{background:#1a374c;border-color:#406078;color:#fff;min-width:38px}
+.nav button:hover{background:#2a506b}
+#identity{font-family:ui-monospace,monospace;color:var(--teal);letter-spacing:.04em}
+#summary{padding:11px 14px;background:#e8f5f2;color:#18463e;border-radius:8px;line-height:1.6}
+#smiles{display:block;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;color:#244459;background:#f3f7fa;padding:10px;border-radius:8px}
+.small,footer{font-size:13.5px;color:var(--muted)}.small b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}th{background:#f1f5f9;color:var(--muted);font-weight:500}
+td button{padding:3px 8px;font:14px ui-monospace,monospace}
+.good{color:var(--teal)} .bad{color:var(--bad)}
+.scroll{max-width:100%;overflow:auto}
+#browse{max-height:392px}
+#browse th{position:sticky;top:0;background:#e5edf2}
+.active{background:#e7f5f0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:14px 0}
+.stats div{background:white;padding:11px 15px;border-radius:10px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font:bold 24px/1.45 system-ui;color:var(--ink)}
+.downloads{margin-top:19px}footer{border-top:1px solid #c7d4dd;margin-top:21px;padding-top:16px}
+#tablemsg{margin-left:auto}
+@media(max-width:900px){#workspace{grid-template-columns:1fr}canvas{height:clamp(280px,68vw,480px)}.card{padding:14px}td,th{padding:6px 8px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stats div{padding:10px}.stats b{font-size:21px}}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:11px;background:white}.bar,.nav,.downloads,#list{display:none}main{padding:0}h1{font-size:24px}
+ #workspace{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}canvas{height:302px}.card{padding:9px 12px}
+ td,th{padding:4px;font-size:10px}.stats{grid-template-columns:repeat(4,1fr)}.stats b{font-size:18px}#smiles,.small,footer,.legend label{font-size:10px}.legend{padding:8px}.stats div{padding:6px;font-size:10px}}
+@page{size:A4;margin:13mm}
+</style></head>
+<body><main>
+<header><span>LIGOPT　 /　 ABL1 · 1IEP</span><span>姿势诊断　 /　 已保存的计算</span></header>
+<h1>同一骨架在两个种子下落在哪里</h1>
+<p>比较母体和 <b id="count"></b> 个子代的对接结果。每个姿势都保留在原受体坐标系中，切换种子不会把配体单独旋转或平移至参考姿势。</p>
+<div class="stats" id="stats"></div>
+<div class="bar"><label>查看结构<select id="choose" aria-label="选择分子"></select></label>
+<button id="previous">上一个</button><button id="next">下一个</button><button id="parent">返回母体</button><button id="closest">查看最低改善值最高的子代</button></div>
+<div id="workspace">
+<article class="stage">
+<div class="legend">
+<label><input id="reference" type="checkbox" checked><i style="background:#e4e9f6"></i>参考姿势</label>
+<label><input id="first" type="checkbox" checked><i style="background:#37d8e9"></i>种子 2026</label>
+<label><input id="second" type="checkbox" checked><i style="background:#ffb64d"></i>种子 2030</label></div>
+<canvas id="scene" aria-label="受体坐标系中的三维配体。按方向键旋转，按加减缩放。" role="img" tabindex="0"></canvas>
+<div class="nav"><label><input id="core" type="checkbox" checked>只看共同骨架</label>
+<button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">+</button><button id="reset">重置视角</button></div>
+</article>
+<article class="card" aria-live="polite">
+<div id="identity"></div><h2 id="result"></h2>
+<div class="scroll" id="scores"></div><p id="summary"></p>
+<p class="small" id="note"></p>
+<code id="smiles"></code>
+<p class="small">拖动或用方向键旋转整个视图。线段表示重原子间连接。关闭骨架选项可以查看所有重原子。带外围圆圈的原子位于骨架外。只显示配体。</p>
+</article>
+</div>
+<article class="card" id="list">
+<div class="bar"><label>筛选<select id="filter">
+<option value="all">母体和全部子代</option><option value="near">两个姿势均靠近参考</option>
+<option value="switch">两个姿势相差超过 2 Å</option><option value="one">只在一次评分中达标</option>
+</select></label>
+<label>排序<select id="sort"><option value="cid">分子编号</option><option value="gain">双种子较低改善值降序</option><option value="pair">姿势间偏差升序</option></select></label>
+<span class="small" id="tablemsg"></span></div>
+<p class="small">点击编号查看该分子。筛选只改变表格，姿势偏差以 Å 计，改善值以 kcal/mol 计。</p>
+<div class="scroll" id="browse"></div></article>
+<article class="card">
+<h2>区分对接分数与结构位置</h2>
+<p id="reason"></p>
+<p class="small">RMSD 计算使用任务约束中的 35 个共同骨架重原子。在所有化学对称的对应关系中取最小值。每一对姿势独立匹配，均未做坐标拟合。图中用 2 Å 作为描述位置的分组线。原筛选仍要求两次对接相对同种子的母体都改善至少 0.5 kcal/mol。此页不参与提名或晋级，也不证明实验效力。</p>
+<div class="downloads"><a href="poses.csv" download>逐候选 CSV</a><a href="poses.sdf" download>双种子结构 SDF</a><a href="analysis.json">汇总 JSON</a><a href="manifest.json">文件摘要</a></div></article>
+<footer><span>1IEP · 35 个骨架重原子</span><span>离线视图　 /　 不发起新计算</span></footer>
+</main>
+<script>
+"use strict";
+const d=/*DATA*/,get=k=>document.getElementById(k),rows=d.rows,all=new Map(rows.map(x=>[x.cid,x]));
+const scene=get("scene"),ctx=scene.getContext("2d");
+const colors=["#e4e9f6","#37d8e9","#ffb64d"], toggles=["reference","first","second"];
+const ref=d.reference,mean=arr=>arr.reduce((x,y)=>x+y,0)/arr.length;
+const center=[0,1,2].map(i=>mean(ref.core.map(idx=>ref.xyz[idx][i])));
+const ids=rows.map(x=>x.cid),gain=r=>Math.min(r.gain_2026,r.gain_2030);
+const best=rows.slice(1).sort((a,b)=>gain(b)-gain(a))[0];
+const fmt=(v,n=3)=>(v>0?"+":"")+v.toFixed(n),stats=d.totals,n=stats.all.n;
+let cid=all.has(location.hash.slice(1))?location.hash.slice(1):"c0000",zoom=1,yaw=0,pitch=0,drag=null;
+/*OVERLAY*/
+function table(head,body){return "<table><thead><tr>"+head.map(k=>"<th>"+k+"</th>").join("")+"</tr></thead><tbody>"+body.join("")+"</tbody></table>"}
+function result(x){return '<span class="'+(x>=.5?"good":"bad")+'">'+fmt(x)+'</span>'}
+function display(id){
+ if(!all.has(id))return;
+ cid=id;
+ get("choose").value=cid;
+ const r=all.get(cid);
+ get("identity").textContent="ABL1　 /　"+cid;
+ get("result").textContent=cid==="c0000"?"母体对照":gain(r)>=.5?"两次达到评分阈值":"未达到双种子评分阈值";
+ get("scores").innerHTML=table(["种子","Vina","改善","骨架 RMSD"],[2026,2030].map(s=>"<tr><td>"+s+"</td><td>"+r["score_"+s].toFixed(3)+"</td><td>"+(cid==="c0000"?"—":result(r["gain_"+s]))+"</td><td>"+r["rmsd_"+s+"_A"].toFixed(2)+" Å</td></tr>"));
+ get("summary").textContent="两次姿势间的骨架 RMSD 为 "+r.pair_rmsd_A.toFixed(2)+" Å。"+(r.pair_rmsd_A<=2?"两个种子给出了位置相近的骨架。":"两个种子给出的骨架位置相差超过 2 Å。");
+ get("note").textContent="两行骨架偏差分别以同一个参考结构为基准。"+(cid==="c0000"?"母体是对应种子下计算改善值的基准。":"较低改善值为 "+fmt(gain(r))+" kcal/mol。");
+ get("smiles").textContent=r.smiles;
+ document.querySelectorAll("#browse tr[data-id]").forEach(el=>el.classList.toggle("active",el.dataset.id===cid));draw();
+}
+function select(id){display(id);if(location.hash.slice(1)!==id)location.hash=id}
+function refresh(){
+ let pool=rows.filter(r=>{switch(get("filter").value){
+  case "near":return r.cid!=="c0000"&&Math.max(r.rmsd_2026_A,r.rmsd_2030_A)<=2;
+  case "switch":return r.cid!=="c0000"&&r.pair_rmsd_A>2;
+  case "one":return r.cid!=="c0000"&&((r.gain_2026>=.5)!==(r.gain_2030>=.5));
+  default:return true;
+ }});
+ if(get("sort").value==="gain")pool.sort((x,y)=>gain(y)-gain(x));else if(get("sort").value==="pair")pool.sort((x,y)=>x.pair_rmsd_A-y.pair_rmsd_A);
+ get("tablemsg").textContent=pool.length+" 个结构";
+ get("browse").innerHTML=table(["分子","改善 2026","改善 2030","参考偏差 2026","参考偏差 2030","姿势间偏差"],pool.map(r=>'<tr data-id="'+r.cid+'" class="'+(cid===r.cid?"active":"")+'"><td><button type="button">'+r.cid+'</button></td><td>'+result(r.gain_2026)+'</td><td>'+result(r.gain_2030)+'</td><td>'+r.rmsd_2026_A.toFixed(2)+'</td><td>'+r.rmsd_2030_A.toFixed(2)+'</td><td>'+r.pair_rmsd_A.toFixed(2)+'</td></tr>'));
+ get("browse").scrollTop=0;
+ get("browse").querySelectorAll("button").forEach(b=>b.onclick=()=>{select(b.textContent);get("choose").focus()});
+}
+get("choose").replaceChildren(...ids.map(id=>new Option(id+(id==="c0000"?" · 母体":""),id)));
+get("choose").onchange=e=>select(e.target.value);get("filter").onchange=get("sort").onchange=refresh;
+get("previous").onclick=()=>select(ids[(ids.indexOf(cid)+ids.length-1)%ids.length]);get("next").onclick=()=>select(ids[(ids.indexOf(cid)+1)%ids.length]);
+get("parent").onclick=()=>select(ids[0]);get("closest").onclick=()=>select(best.cid);
+get("stats").innerHTML=[["种子 2026 靠近参考",stats.within_ref_2026.n],["种子 2030 靠近参考",stats.within_ref_2030.n],["两次均靠近参考",stats.within_ref_both.n],["两次评分均达标",stats.all.both_pass]].map(([s,t],i)=>"<div>"+s+"<b>"+t+" / "+n+"</b>"+(i===3?"子代 · 改善阈值 0.5 kcal/mol":"子代 · 位置分组线 2 Å")+"</div>").join("");
+get("count").textContent=n;
+get("reason").textContent="两个种子的母体对接分数相差 "+Math.abs(rows[0].score_2026-rows[0].score_2030).toFixed(3)+" kcal/mol。子代两次姿势间的骨架偏差中位数为 "+stats.median_pair_A.toFixed(2)+" Å。单个种子的改善可能同时受到母体采样和子代采样影响。";
+window.addEventListener("hashchange",()=>display(location.hash.slice(1)));window.addEventListener("beforeprint",draw);new ResizeObserver(draw).observe(scene);
+refresh();display(cid);
+</script></body></html>

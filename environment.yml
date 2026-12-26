@@ -1,0 +1,11 @@
+name: ligand-optimization
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - poppler
+  - pip:
+      - -r requirements.lock
+      - -e .[dev,codex,glue-report]

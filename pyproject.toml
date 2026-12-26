@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ligand-optimization"
+version = "0.1.0"
+description = "Protein-conditioned ligand editing with reproducible docking evaluation"
+requires-python = ">=3.11"
+dependencies = [
+  "rdkit>=2024.3,<2027", "vina>=1.2.5,<2", "meeko>=0.6,<0.8",
+  "gemmi>=0.6", "numpy>=1.26,<3", "scipy>=1.11,<2",
+  "pydantic>=2.8,<3", "PyYAML>=6,<7", "python-dotenv>=1,<2",
+  "openai>=2,<3", "httpx>=0.27,<1", "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9"]
+glue-report = ["playwright>=1.48,<2"]
+glue-prep = ["openmm==8.4.0", "pdbfixer==1.12.0"]
+codex = ["mcp>=1.30,<2", "jsonschema>=4.18,<5", "uvicorn>=0.31,<1"]
+
+[project.scripts]
+ligopt = "ligand_opt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: real docking; opt in with RUN_DOCKING_TESTS=1"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.setuptools.package-data]
+ligand_opt = ["glue_report.html", "molecular_report.html", "pair_references.json"]

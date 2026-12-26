@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABL1 · 新种子下的重复性</title>
+<style>
+:root{--ink:#113246;--green:#006758;--muted:#476070;--rule:#cadbdd;--soft:#e8f5ef;--red:#9b3619;color:var(--ink);background:#f0f5f6;font:16px/1.62 system-ui,"Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{margin:1rem auto;max-width:1130px;background:white;padding:clamp(14px,3.7vw,46px);border:1px solid var(--rule);border-radius:16px}
+header,footer,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{font-weight:600;font-size:.84rem;letter-spacing:.07em;color:var(--green);padding:10px 0;border-bottom:1px solid var(--rule)}
+footer{border-top:1px solid var(--rule);border-bottom:0;color:var(--muted);margin-top:24px;letter-spacing:.025em}
+h1,h2,h3,p{margin:12px 0}h1,h2{font-size:clamp(1.44rem,3.2vw,2rem);line-height:1.34}
+h3{font-size:1.13rem}
+.facts,.split,.hero{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:14px;font-size:.89rem}
+.facts b{display:block;color:var(--green);font-size:1.87rem;line-height:1.5}
+.split{grid-template-columns:1.25fr 1fr}
+.hero{grid-template-columns:1fr 1.4fr;align-items:center}
+.hero img{display:block;width:100%;height:205px;object-fit:contain}
+.panel,.split>div{border:1px solid var(--rule);border-radius:13px;padding:14px 17px}
+.muted,small{color:var(--muted);font-size:.9rem}
+.note{margin:13px 0;background:var(--soft);padding:12px 16px;border-left:4px solid var(--green);border-radius:0 12px 12px 0}
+code{display:block;background:#f2f6f8;padding:8px 12px;overflow-wrap:anywhere;font-size:.91rem;line-height:1.52;border-radius:8px}
+button,select,a{font:inherit;color:var(--green);font-weight:600;cursor:pointer}
+button,select{min-height:38px;border:1px solid #acc7c6;background:#fff;border-radius:8px;padding:5px 10px;max-width:100%}
+a{text-decoration:underline;text-underline-offset:3px}
+button:hover,button:focus-visible,a:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #80ccbc;outline-offset:1px}
+.tools{justify-content:flex-start;margin:14px 0}
+.tools label{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.scroll{overflow:auto;max-width:100%;margin:12px 0}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{padding:.51rem .45rem;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{background:#f4f8fa;border-top:2px solid var(--ink)}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:var(--soft)}
+.good{color:var(--green);font-weight:700}
+.bad{color:var(--red)}
+#matrix button{padding:3px 9px;min-height:30px;font-variant-numeric:tabular-nums}
+#matrix .chosen{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.split .stage{background:#11283a;color:#eef6fb;padding:8px}
+.stage .tools{margin:4px;gap:12px;font-size:.86rem}
+.stage i{width:20px;height:4px;border-radius:8px}
+canvas{display:block;cursor:grab;width:100%;height:380px;touch-action:none}
+canvas:active{cursor:grabbing}
+@media(max-width:800px){
+ main{margin:.4rem}
+ .facts{grid-template-columns:1fr 1fr;gap:8px}
+ .hero,.split{grid-template-columns:1fr}
+ .facts div{padding:10px}.facts b{font-size:1.5rem}
+ .panel,.split>div{padding:12px}
+ canvas{height:300px}
+}
+@media(max-width:430px){main{padding:10px}.hero img{height:auto}.facts b{font-size:1.24rem}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+ :root{background:white;font-size:11.7px;line-height:1.44;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{margin:0;border:0;padding:0;min-height:266mm;display:flex;flex-direction:column}
+ .tools,.screen,.split{display:none!important}
+ footer{margin-top:auto;padding:2mm 0}
+ header{padding:1.6mm 0}
+ h1{font-size:1.8rem;margin:4.2mm 0 1.2mm}
+ h3{margin:2.6mm 0 .85mm}
+ p{margin:1.2mm 0}
+ .facts{grid-template-columns:repeat(4,minmax(0,1fr));margin:2mm 0;gap:2.6mm}
+ .facts div{padding:2.4mm}
+ .facts b{font-size:1.65rem}
+ .hero{grid-template-columns:1fr 1.4fr;margin:1mm 0;gap:2.3mm}
+ .hero img{height:33mm}
+ .note,.panel{padding:2mm 2.8mm;margin:1.2mm 0}
+ .scroll{margin:1.8mm 0;overflow:visible}
+ th,td{padding:.87mm 1.55mm;font-size:.96rem}
+ #matrix th,#matrix td{padding:.42mm 1.45mm;line-height:1.22}
+ button,#matrix button{min-height:0;box-shadow:none!important;padding:0;border:0}
+ tr.active,button{background:transparent}
+ #summary tr.active{background:var(--soft)}
+ code{font-size:.86rem;padding:1.4mm 2mm}
+}
+</style></head>
+<body><main>
+<header><span>LIGOPT　 /　 ABL1 · 1IEP</span><span>锁定提交后的重复性检查</span></header>
+<nav class="tools"><label>固定候选<select id="choice"></select></label><a href="#explore">比较姿势</a><a href="report.pdf">PDF</a><a href="paired.csv">配对分数</a><a href="poses.sdf">全部新姿势</a><a href="analysis.json">数据 JSON</a><!--CANDIDATES--></nav>
+<h1 id="title"></h1>
+<p>固定原母体与提交分子，另取 16 个种子。每个种子下两者使用相同的对接条件。预先指定 Vina 搜索强度 4 为主要观察条件，2 和 8 用于判断搜索强度的影响。补充计算不修改原提交或通过判定。</p>
+<div class="facts" id="facts"></div>
+<article class="hero"><img id="structure" alt="锁定候选的二维结构"><div>
+<p id="original"></p><p id="props" class="muted"></p><code id="smiles"></code>
+</div></article>
+<h3>三种搜索强度下的改善分布</h3>
+<div class="scroll" id="summary"></div>
+<div class="note" id="interpretation"></div>
+<div class="screen" id="explore">
+<h2>在同一受体坐标系中比较母体和候选</h2>
+<div class="tools"><label>种子<select id="seed"></select></label><label>搜索强度<select id="effort"></select></label><button id="next">下一个种子</button></div>
+<div class="split">
+<div class="stage">
+<div class="tools">
+<label><input id="reference" type="checkbox" checked><i style="background:#e4e9f6"></i>参考姿势</label>
+<label><input id="first" type="checkbox" checked><i style="background:#37d8e9"></i>母体</label>
+<label><input id="second" type="checkbox" checked><i style="background:#ffb64d"></i>候选</label>
+</div>
+<canvas id="scene" role="img" aria-label="三维骨架比较，方向键旋转，加减缩放" tabindex="0"></canvas>
+<div class="tools"><label><input id="core" type="checkbox" checked>共同骨架</label><button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">+</button><button id="reset">重置</button></div>
+</div>
+<div><h3 id="picked"></h3><div id="detail" class="scroll"></div><p id="difference"></p>
+<p class="muted">拖动或使用方向键旋转三维视图。取消“共同骨架”可显示全部重原子。只显示配体。各分子以原始对接坐标叠放，视角操作会一起旋转所有结构。</p><small id="actual"></small></div>
+</div></div>
+<h3>逐种子改善量与骨架偏差</h3>
+<p class="screen muted">选择表中的改善量，查看该种子和搜索强度下的两个姿势。</p>
+<div class="scroll" id="matrix"></div>
+<p class="muted">改善量为同条件母体分数减候选分数，单位 kcal/mol，达到 +0.500 计为通过。最后两列为强度 4 时相对参考结构的 35 个共同重原子 RMSD，未重新拟合。2 Å 只用于位置分组。每个种子代表一次算法重复，不代表独立实验样本。</p>
+<p class="muted">单分子 SDF 保存原定 2027、强度 4 的锁定复核姿势。全部新姿势及实际 Vina 种子见配套文件。分数不能证明实验活性。</p>
+<footer><span>固定受体　/　局部对接</span><span id="stamp"></span></footer>
+</main><script>
+const d=/*DATA*/, get=k=>document.getElementById(k);
+const scene=get('scene'),ctx=scene.getContext('2d'),ref=d.reference;
+const colors=["#e4e9f6","#37d8e9","#ffb64d"],toggles=["reference","first","second"];
+const center=[0,1,2].map(i=>ref.core.reduce((s,k)=>s+ref.xyz[k][i],0)/ref.core.length);
+let cid,original=ref,variant=ref,zoom=1,yaw=0,pitch=0,drag=null;
+/*OVERLAY*/
+const choice=get('choice'),seed=get('seed'),effort=get('effort');
+const members=Object.keys(d.candidates),pos=v=>v>=.5?'good':'bad',fmt=v=>v==null?'—':v.toFixed(3).replace('-','−');
+const signed=v=>(v>0?'+':'')+fmt(v);
+const val=v=>'<span class="'+pos(v)+'">'+signed(v)+'</span>';
+const rms=v=>v==null?'—':v.toFixed(2);
+function table(labels,items,active=-1){
+ return '<table><thead><tr>'+labels.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+
+ items.map((values,i)=>'<tr class="'+(i===active?'active':'')+'">'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+for(const k of members)choice.add(new Option(k,k));
+for(const k of d.seeds)seed.add(new Option(String(k),String(k)));
+for(const e of d.efforts)effort.add(new Option(String(e),String(e)));
+effort.value=String(d.primary);
+function pair(s,e){
+ return d.rows.find(x=>x.cid===cid&&x.seed===s&&x.effort===e);
+}
+function compare(){
+ const s=Number(seed.value),e=Number(effort.value),r=pair(s,e);
+ original=d.poses['c0000_'+s+'_'+e];variant=d.poses[cid+'_'+s+'_'+e];
+ const ok=Boolean(original&&variant);
+ scene.style.display=ok?'block':'none';
+ get('picked').textContent=cid+'　/　'+s+'　/　强度 '+e;
+ get('detail').innerHTML=table(['结构','Vina','骨架偏差 Å'],[['母体',fmt(r.baseline),rms(r.baseline_rmsd_A)],['候选',fmt(r.score),rms(r.candidate_rmsd_A)]]);
+ get('difference').textContent=ok?'本次改善 '+signed(r.gain)+' kcal/mol，'+(r.passed?'达到':'未达到')+' 0.5 的门槛。':'本次配对缺少有效计算，保留在分母中。';
+ get('actual').textContent='底层 Vina 随机种子 '+r.vina_seed;
+ draw();
+ get('matrix').querySelectorAll('button').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.s)===s&&Number(b.dataset.e)===e));
+}
+function show(){
+ cid=choice.value;
+ const info=d.candidates[cid],stats=d.summary[cid],main=stats[d.primary];
+ get('title').textContent=cid+' 在 16 个新种子下有多少次达标';
+ get('structure').src=d.images[cid];
+ get('facts').innerHTML=[['强度 4 · 达标次数',main.passed+' / 16'],['改善中位数',signed(main.median)],['最低改善',signed(main.worst)],['最高改善',signed(main.best)]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
+ get('original').textContent='原加强复核改善 '+signed(info.checks[3])+'，七项确认中 '+info.checks.filter(x=>x>=.5).length+' 项达标。'+(info.confirmed?'全部通过。':'未获全部确认。');
+ get('props').textContent='分子量 '+info.properties.mw.toFixed(1)+'　·　QED '+info.properties.qed.toFixed(3)+'　·　母体相似度 '+info.similarity.toFixed(3);
+ get('smiles').textContent=info.smiles;
+ get('summary').innerHTML=table(['强度','有效 / 16','达标 / 16','中位数','最低','最高','两者均在 2 Å 内'],d.efforts.map(e=>{
+  const q=stats[e];return [e,q.valid,q.passed,val(q.median),val(q.worst),val(q.best),q.both_near];
+ }),d.efforts.indexOf(d.primary));
+ get('interpretation').textContent='强度 4 下，母体有 '+main.baseline_near+' 次、候选有 '+main.candidate_near+' 次位于参考骨架 2 Å 以内。对接搜索可能落在不同位置。请同时检查分数、姿势和跨种子波动。';
+ get('matrix').innerHTML=table(['协议种子','强度 2','强度 4','强度 8','母体 Å','候选 Å'],d.seeds.map(s=>{
+  const q=pair(s,4);
+  return [s,...d.efforts.map(e=>'<button data-s="'+s+'" data-e="'+e+'">'+val(pair(s,e).gain)+'</button>'),rms(q.baseline_rmsd_A),rms(q.candidate_rmsd_A)];
+ }));
+ get('matrix').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   seed.value=b.dataset.s;effort.value=b.dataset.e;compare();get('explore').scrollIntoView({block:'start'});
+ });
+ get('stamp').textContent=cid+'　 /　提交记录 '+d.lock.slice(0,14);
+ compare();
+}
+choice.onchange=()=>{history.replaceState(null,'','#'+choice.value);show()};
+seed.onchange=effort.onchange=compare;
+get('next').onclick=()=>{seed.selectedIndex=(seed.selectedIndex+1)%d.seeds.length;compare()};
+function fromLink(){
+ const hash=location.hash.slice(1);if(members.includes(hash))choice.value=hash;show();
+}
+window.addEventListener('hashchange',fromLink);new ResizeObserver(draw).observe(scene);
+fromLink();
+</script></body></html>

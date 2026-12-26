@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>LigOpt · 配体优化与提交复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f3b;background:#eff4f5;font:15px/1.6 "Noto Sans SC",sans-serif;--muted:#496473;--green:#006d60;--line:#d1dfe2;--warm:#a44019;--soft:#e3f4ef;font-variant-numeric:tabular-nums}main{width:min(1050px,100%);margin:auto;padding:30px 20px}section{border-radius:20px;padding:32px 38px;background:white;margin-bottom:20px;box-shadow:0 6px 30px #19263509}header,nav,.row,.heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}header{border-bottom:1px solid var(--line);padding-bottom:15px}header b{color:var(--green);font:700 16px monospace;letter-spacing:1px}h1,h2,h3,p,figure{margin:0}h1{font-size:32px;line-height:1.25;margin:24px 0 8px}h2{font-size:20px}h3{font-size:16px}small,figcaption,header,aside,.muted{color:var(--muted);font-size:13px}p{margin-top:6px}strong{color:var(--green)}.warn{color:var(--warm)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.grid>*{min-width:0}.metric{border:1px solid var(--line);border-top:4px solid var(--green);padding:16px 20px;border-radius:10px}.metric.miss{border-top-color:var(--warm)}.metric b{font:700 34px/1.3 monospace;color:var(--green)}.metric.miss b{color:var(--warm)}.metric .row{align-items:baseline}.metric p{font-size:14px}.heading{margin:26px 0 12px}table{border-collapse:collapse;width:100%;text-align:right}th,td{border-bottom:1px solid var(--line);padding:9px 10px}th{font-size:13px;color:var(--muted);font-weight:500}th:first-child,td:first-child,td.edit{text-align:left}tr.active{background:var(--soft)}tbody tr{cursor:pointer}tr:hover{background:#edf6f8}button,a{font:inherit;font-weight:600;cursor:pointer;color:var(--green);border:none;background:none;padding:0;text-underline-offset:4px}button{font-family:monospace;font-size:16px;text-decoration:underline}td em{display:inline-block;font-style:normal;color:var(--green);font-size:12px;margin-left:8px}.pair{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}.pair .grid{margin:0;gap:0}.pair figure{padding:13px;background:#f8fbfb}.pair figure:first-child{border-right:1px solid var(--line)}.pair img{display:block;width:100%;height:auto}.detail{padding:12px 18px}.detail code{overflow-wrap:anywhere;color:var(--muted);font-size:13px}aside{padding:14px 18px;border-radius:9px;background:#f1f5f8}nav{justify-content:start;gap:6px 17px;margin-top:16px;font-size:14px}.evidence{padding:15px 18px;background:#f0f7f6;border-radius:10px}.evidence p{font-size:14px}.trace{display:grid;grid-template-columns:30px minmax(180px,1fr) minmax(160px,1.3fr);align-items:center;gap:12px;padding:7px 9px;border-bottom:1px solid var(--line);font-size:14px}.trace code{overflow-wrap:anywhere}.trace span:first-child{color:var(--muted);font-family:monospace}.trace.important{background:var(--soft);color:var(--green)}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font:12px/1.7 monospace;overflow-wrap:anywhere}.usage{font-size:14px;margin:18px 0 12px}.choice{display:inline-flex;align-items:center;gap:9px;font-size:14px}input{accent-color:var(--green)}.print{display:none}
+@media screen and (max-width:710px){main{padding:8px}section{padding:18px 13px;border-radius:12px}h1{font-size:25px}h2{font-size:18px}.grid{grid-template-columns:1fr;gap:8px}.metric{padding:12px}.metric b{font-size:28px}.optional{display:none}th,td{padding:7px 4px;font-size:12px}button{font-size:14px}td em{display:block;margin:0}.trace{grid-template-columns:24px minmax(0,1fr);gap:3px}.trace span:last-child{grid-column:2}.pair figure:first-child{border-right:none;border-bottom:1px solid var(--line)}}
+@page{size:A4;margin:12mm 13mm}
+@media print{body{background:white;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}main,section{width:100%;padding:0;margin:0;box-shadow:none}section+section{break-before:page}h1{font-size:25px;margin:18px 0 5px}h2{font-size:17px}header{padding-bottom:9px}.metric{padding:11px 14px}.metric b{font-size:28px}small,aside,header,figcaption,.muted{font-size:12px}.heading{margin:16px 0 8px}nav,.screen{display:none}.print{display:block}button{font-size:13px;text-decoration:none}.grid{margin:12px 0;gap:10px}th,td,.trace{font-size:12px;padding:6px 8px;break-inside:avoid}aside,.evidence{padding:10px 14px}.evidence p,.usage{font-size:12px}.metric p{font-size:12px}.pair{break-inside:avoid}.pair img{height:145px}.detail{padding:9px 14px}footer{font-size:10px}.choice{display:none}#trace .trace{display:grid!important}}
+</style></head>
+<body><main>
+<section>
+<header><b>LIGOPT / 01</b><span id="meta"></span></header>
+<h1 id="title"></h1><p id="verdict"></p>
+<div id="metrics" class="grid"></div>
+<aside id="rule"></aside>
+<p id="pairs" class="muted" style="white-space:pre-line" hidden></p>
+<div class="heading"><h2>候选与搜索得分</h2><small class="screen">选择编号查看父分子和编辑位置</small><small class="print">单位为 kcal/mol</small></div>
+<table><thead><tr><th>编号</th><th class="optional">父分子</th><th style="text-align:left">编辑</th><th>得分</th><th>改善</th><th class="optional">相似度</th></tr></thead><tbody id="list"></tbody></table>
+<div class="pair" aria-live="polite"><div class="grid"><figure><figcaption id="beforeText"></figcaption><img id="before" alt="编辑前的父分子"></figure><figure><figcaption id="afterText"></figcaption><img id="after" alt="候选分子"></figure></div>
+<div class="detail"><div id="detail"></div><code id="smiles"></code><p id="note" class="muted"></p></div></div>
+<p class="muted">每个原子索引从父分子的规范 SMILES 第 0 个原子起算。绿色标出新增或替换的原子，三维坐标见 SDF 文件。</p>
+<nav id="files" aria-label="下载数据"></nav>
+</section>
+<section>
+<header><b>LIGOPT / 02</b><span>证据与调用记录</span></header>
+<div class="grid"><div class="evidence"><h3>实验近邻</h3><p id="hits"></p></div><div class="evidence"><h3>划分审计</h3><p id="split"></p></div></div>
+<div class="heading"><h2 id="calls"></h2><label class="choice"><input type="checkbox" id="filter">仅显示编辑、评估与提交</label></div>
+<div id="trace"></div>
+<p class="usage" id="usage"></p>
+<aside>所有分数均来自固定受体的计算对接，未验证实验活性、稳定性或合成可行性。复核沿用同一评分函数和受体，不能替代独立实验。编辑依据保存在原始日志中，实际改动由工具参数与分子结构核验。</aside>
+<footer id="hash"></footer>
+</section>
+</main><script>
+"use strict";
+const data=/*DATA*/, r=data.report, a=data.audit, byId=id=>document.getElementById(id);
+function put(id,text){byId(id).textContent=text}
+function el(root,tag,text,cls){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;root.append(x);return x}
+function fmt(v,sign=false){return v==null?"—":(sign&&v>0?"+":"")+v.toFixed(3)}
+const verdict=v=>v?"通过":"未通过";
+document.title=data.target+" · 提交复核";
+put("title",data.target+" · 配体优化");
+put("meta",[data.date,data.policy?.label,r.pdb,r.uniprot,r.scoring.toUpperCase()].filter(Boolean).join("  /  "));
+const trials=r.review.trials||[];
+const repeatNote=trials.length?("三次配对复核中 "+trials.filter(t=>t.passed).length+" 次达标。"):(r.search.passed&&!r.review.passed?"首次改善在复核中未能重现。":"");
+put("verdict","已锁定 "+r.selected+"。搜索"+verdict(r.search.passed)+"，换种子复核"+verdict(r.review.passed)+"。"+repeatNote);
+for(const [label,seed,effort,v] of [["搜索",r.seed,data.effort,r.search],[trials.length?"最弱复核":"提交后复核",r.review.seed,data.repeat,r.review]]){
+ const box=el(byId("metrics"),"div",null,"metric"+(v.passed?"":" miss")),top=el(box,"div",null,"row");
+ el(top,"h3",label+" · "+verdict(v.passed));el(top,"small","种子 "+seed+"　搜索强度 "+effort);
+ const mid=el(box,"div",null,"row");el(mid,"b",fmt(v.baseline-v.selected,true));el(mid,"small","kcal/mol");
+ el(box,"p","起始 "+fmt(v.baseline)+"　提交 "+fmt(v.selected));
+}
+put("rule","原判据要求新分子满足全部约束，且改善至少为 "+r.threshold+" kcal/mol。改善量等于同一次对接的起始分数减去提交分数。"+(trials.length?"搜索及三次复核都须达标。":""));
+if(trials.length){
+ byId("pairs").hidden=false;
+ const paired=trials.map(t=>t.seed+"　"+fmt(t.baseline-t.selected,true)).join("　｜　");
+ const rms=trials.every(t=>t.rmsd!=null)?"\n母体参考姿势 RMSD 依次为 "+trials.map(t=>t.rmsd.toFixed(2)).join("、")+"\u00a0Å。":"";
+ put("pairs","配对改善　"+paired+" kcal/mol。"+rms);
+}
+function edit(row){if(!row.operation)return "起始分子";return ({attach:"连接 ",replace_atom:"替换为 ",remove_terminal:"删除末端"})[row.operation]+row.fragment_smiles.replace("[*]","")+" · #"+row.atom_index}
+function show(row){
+ for(const tr of byId("list").rows){
+  const active=tr.dataset.cid===row.candidate_id;tr.classList.toggle("active",active);
+  tr.querySelector("button").setAttribute("aria-pressed",String(active));
+ }
+ put("beforeText",row.parent_id?"父分子 "+row.parent_id+" · 金色标出编辑位置":"起始分子 "+r.baseline);
+ put("afterText",row.candidate_id+" · "+edit(row));
+ byId("before").src=row.before||row.image;byId("after").hidden=!row.image;byId("after").src=row.image||row.before;
+ put("detail",["第 "+row.step+" 批",row.mw==null?row.status:"分子量 "+row.mw.toFixed(2),row.qed==null?"":"QED "+row.qed.toFixed(3),row.evidence_ids.length?"证据 #"+row.evidence_ids.join("、#"):""].filter((x,i)=>x&&(i||row.step)).join("　"));
+ put("smiles",row.smiles||"未生成有效结构");
+ const hint=a.advice?.edits.find(e=>e.candidate===row.candidate_id);
+ const comparison=hint?(hint.hint_position?"模型选择与本轮第 "+hint.hint_position+" 条建议一致。":"模型自行选择了建议列表外的合规编辑。"):"";
+ put("note",comparison+(row.nf?"此结构含 N–F 键。项目的几何与性质检查没有评估该键的化学稳定性。":""));
+}
+for(const row of data.rows){
+ const tr=el(byId("list"),"tr");tr.dataset.cid=row.candidate_id;tr.onclick=()=>show(row);
+ const td=el(tr,"td");el(td,"button",row.candidate_id);if(row.selected)el(td,"em","提交");
+ el(tr,"td",row.parent_id||"—","optional");el(tr,"td",edit(row),"edit");el(tr,"td",fmt(row.score));
+ el(tr,"td",fmt(row.delta,true),row.delta>=r.threshold?"":"muted");el(tr,"td",fmt(row.similarity),"optional");
+}
+const chosen=data.rows.find(row=>row.selected);show(chosen);
+let prior;window.addEventListener("beforeprint",()=>{prior=document.querySelector("#list tr.active")?.dataset.cid;show(chosen)});window.addEventListener("afterprint",()=>show(data.rows.find(x=>x.candidate_id===prior)||chosen));
+for(const [file,bytes] of Object.entries(data.files)){const link=el(byId("files"),"a",file);link.href="data:application/octet-stream;base64,"+bytes;link.download=file}
+const h=r.evidence,d=r.dataset;
+put("hits",h.train?"共命中 "+h.hits+" 次，去重后有 "+data.sources.length+" 条测量，涉及 "+h.ligands+" 个分子及 "+h.groups+" 个测定分组。"+(data.sources.length?"原表行号 "+data.sources.join("、")+"。":"")+"近邻记录不能用作新候选的实测结果。":"未绑定实验训练集。");
+put("split",d?"训练 "+d.counts.train+" 条、验证 "+d.counts.validation+" 条、测试 "+d.counts.test+" 条。跨集合重复的化合物、分子与骨架数分别为 "+[d.overlaps.compounds,d.overlaps.molecules,d.overlaps.scaffolds].join("、")+"。范围限于本靶点。":"未提供原始划分表，未核查跨集合重复。");
+put("calls",a.calls+" 次 MCP 调用 · "+a.tool_errors+" 次工具异常");
+for(const e of data.trace){
+ const key=["edit_ligand","evaluate_candidate","submit_candidate"].includes(e.tool);
+ const item=el(byId("trace"),"div",null,key?"trace important":"trace");
+ el(item,"span",e.index.padStart(2,"0"));el(item,"code",e.tool);el(item,"span",e.observation)
+}
+byId("filter").onchange=e=>document.querySelectorAll(".trace:not(.important)").forEach(x=>x.style.display=e.target.checked?"none":"");
+const u=data.usage,p=data.policy;
+if(a.advice) put("calls",a.calls+" 次 MCP 调用 · "+a.advice.matched+"/"+a.advice.edits.length+" 个编辑与建议一致");
+put("usage",[r.method==="rsi"?"本地策略":u.resolved_model,p?(p.label||"v"+p.generation)+"　"+p.tasks+" 个经验任务　"+p.observations+" 条编辑反馈":"",u.requests+" 次模型请求",u.requests?u.input_tokens+" 个输入 token":"",u.requests?u.output_tokens+" 个输出 token":"",u.rejected_calls==null?"":u.rejected_calls+" 次拒绝"].filter(Boolean).join("  ·  "));
+put("hash","tool_calls.jsonl   SHA-256   "+a.tool_calls_sha256);
+</script></body></html>

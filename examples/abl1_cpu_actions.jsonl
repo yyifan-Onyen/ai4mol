@@ -1,0 +1,6 @@
+{"tool": "get_task_state", "arguments": {}}
+{"tool": "inspect_ligand", "arguments": {"candidate_id": "c0000"}}
+{"tool": "edit_ligand", "arguments": {"parent_id": "c0000", "edits": [{"operation": "replace_atom", "atom_index": 0, "fragment_smiles": "O", "rationale": "The inspected terminal methyl at canonical atom 0 is outside the conserved scaffold, 3.573 Å from A:ILE293 with two receptor heavy atoms within 4 Å. Replace it by hydroxyl to test whether changing polarity without adding heavy atoms improves the fixed Vina score. The distance alone establishes no hydrogen bond."}]}}
+{"tool": "evaluate_candidate", "arguments": {"candidate_id": "c0001"}}
+{"tool": "check_candidate_assay", "arguments": {"candidate_id": "c0001"}}
+{"tool": "submit_candidate", "arguments": {"candidate_id": "c0001"}}

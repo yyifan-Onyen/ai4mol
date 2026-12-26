@@ -1,0 +1,59 @@
+{
+  "CRBN": {
+    "accession": "Q96SW2",
+    "pdb": "7U8F",
+    "bindingdb": {
+      "accession": "Q96SW2",
+      "checked_on": "2026-12-25",
+      "url": "https://www.bindingdb.org/rwd/bind/ByTargetNames.jsp?anchor=P",
+      "scope": "Selected BindingDB ligand pages for the human CRBN thalidomide-binding domain. Partial coverage, no ranking.",
+      "records": [
+        {
+          "monomer_id": "50070114",
+          "smiles": "O=C1N(C2CCC(=O)NC2=O)C(=O)c2ccccc12",
+          "endpoint": "Ki", "relation": "=", "value_nm": 8500,
+          "url": "https://www.bindingdb.org/rwd/bind/chemsearch/marvin/MolStructure.jsp?google=K-17&monomerid=50070114"
+        },
+        {
+          "monomer_id": "50549806",
+          "smiles": "CN1CC(=O)NC1=O",
+          "endpoint": "Ki", "relation": "=", "value_nm": 67800,
+          "url": "https://bindingdb.org/rwd/bind/chemsearch/marvin/MolStructure.jsp?fil=mids&monomerid=50549806&monomerids=50549806&submit=summary&tag=rep&title=Purchasable+Compounds"
+        },
+        {
+          "monomer_id": "50549806",
+          "smiles": "CN1CC(=O)NC1=O",
+          "endpoint": "IC50", "relation": "=", "value_nm": 137000,
+          "url": "https://bindingdb.org/rwd/bind/chemsearch/marvin/MolStructure.jsp?fil=ic50&monomerid=50549806&submit=summary&tag=rep"
+        }
+      ]
+    },
+    "string": {
+      "url": "https://string-db.org/network/9606.ENSP00000231948",
+      "partners": [["RBX1",0.999],["SALL4",0.999],["CSNK1A1",0.999],["DDB1",0.999],["COPS6",0.999],["IKZF1",0.999],["IKZF3",0.999],["CUL4A",0.999],["CUL4B",0.999],["COPS2",0.998]]
+    },
+    "alphafold_db": {
+      "url": "https://www.rcsb.org/structure/AF_AFQ96SW2F1",
+      "entryId": "AF-Q96SW2-F1",
+      "uniprotAccession": "Q96SW2",
+      "globalMetricValue": 86.6,
+      "modified": "2025-08-01"
+    }
+  },
+  "YY1": {
+    "accession": "P25490",
+    "pdb": "1UBD",
+    "bindingdb": {
+      "accession": "P25490",
+      "checked_on": "2026-12-25",
+      "url": "https://www.bindingdb.org/rwd/bind/ByTargetNames.jsp?anchor=T",
+      "additional_url": "https://www.bindingdb.org/rwd/bind/ByTargetNames.jsp?anchor=Y",
+      "scope": "Limited to the T and Y pages of the BindingDB target-name index. Neither YY1 nor P25490 matched on these pages. Database-wide coverage unknown.",
+      "records": []
+    },
+    "string": {
+      "url": "https://string-db.org/network/9606.ENSP00000262238",
+      "partners": [["EP300",0.999],["HDAC1",0.999],["HDAC2",0.999],["EZH2",0.998],["RYBP",0.998],["PPARGC1A",0.995],["SUZ12",0.993],["INO80",0.992],["CTCF",0.991],["RUVBL1",0.990]]
+    }
+  }
+}

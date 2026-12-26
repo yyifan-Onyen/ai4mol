@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先测试，再更新 · 四波分子编辑实验</title>
+<style>
+:root{--ink:#142d3e;--muted:#486073;--blue:#244fa5;--teal:#006c61;--line:#d0dee3;--pale:#e9f4f3;--bad:#a43926}
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f5;color:var(--ink);font:16px/1.62 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+section{background:white;margin:26px auto;max-width:1080px;padding:34px clamp(16px,5vw,60px);border-radius:16px;box-shadow:0 6px 28px #243f5e10}
+header,footer,.controls,.links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header,footer{justify-content:space-between;font:600 12px/1.6 system-ui;letter-spacing:.07em;color:var(--teal)}
+header{padding-bottom:13px;border-bottom:2px solid var(--teal)}footer{padding-top:12px;margin-top:21px;border-top:1px solid var(--line);color:var(--muted)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.33;margin:16px 0 10px}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:27px}h3{font-size:20px}
+p{margin:9px 0}small,.muted{font-size:14px;color:var(--muted)}
+.panel{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0}
+.explain{border-left:4px solid var(--teal);background:var(--pale);padding:14px 17px;margin:15px 0;overflow-wrap:anywhere}
+strong,.good{color:var(--teal)} .bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:17px 0}
+.stats div{padding:12px 16px;background:#f2f6fa;border-radius:10px;font-size:13px;color:var(--muted)}
+.stats b{font:650 25px/1.42 system-ui;display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.scroll{max-width:100%;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{font-weight:500;background:#eff3f8;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+tr.focus{background:var(--pale);color:var(--teal);font-weight:bold}
+.controls{margin:14px 0}
+select,button,a{background:white;color:var(--blue);border:1px solid #bed0eb;border-radius:7px;text-decoration:none;max-width:100%;font:inherit;font-size:14px;padding:8px 12px}
+button,a{cursor:pointer}button:hover,a:hover{background:#eaf1fc}
+label{max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+:focus-visible{outline:3px solid #48a39a;outline-offset:2px}
+code{display:block;font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted)}
+.molecules{display:grid;grid-template-columns:1fr 1fr;gap:13px}.molecules article{min-width:0;border:1px solid var(--line);border-radius:9px;padding:11px}
+img{width:100%;height:195px;object-fit:contain}
+#ledger{display:grid;grid-template-columns:1fr 1fr;gap:4px 15px;padding-left:25px;font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--blue)}
+.paper{display:none}#identity{overflow-wrap:anywhere}
+@media(max-width:680px){section{margin:0 0 12px;border-radius:0} .stats{grid-template-columns:1fr 1fr}.molecules,#ledger{grid-template-columns:1fr}th,td{padding:8px}.stats div{padding:10px}.stats b{font-size:21px}h2{font-size:23px}}
+@page{size:A4;margin:15mm 14mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:12px;line-height:1.55}
+section{display:flex;flex-direction:column;width:100%;min-height:264mm;margin:0;box-shadow:none;padding:0;border-radius:0;break-after:page}
+section:last-of-type{break-after:auto}
+header,footer{font-size:10px}footer{margin-top:auto}
+h1{font-size:29px}h2{font-size:22px}h3{font-size:15px}
+p{margin:6px 0}h1,h2,h3{margin:12px 0 7px}
+.screen,.controls,details,.links{display:none}.paper{display:block}
+.muted,small{font-size:11.5px}
+table{font-size:11.5px}td,th{padding:6px 7px}
+.stats{margin:10px 0}.stats b{font-size:20px}.stats div{font-size:11px;padding:9px 11px}
+.panel,.explain{padding:9px 12px;margin:10px 0}
+.scroll{overflow:visible}
+code{font-size:10px}img{height:150px}#peers{margin:0 0 8px}#peers b{font-size:14px}#peers div{padding:5px 7px}
+}
+</style></head><body>
+<section><header><span>LIGOPT　 /　 CONTINUAL LEARNING</span><span id="setting">研究用 · 第 1 页</span></header>
+<h1 id="title">用下一批靶点检验本轮学习</h1>
+<p id="intro">四波实验覆盖 24 个靶点。先在本波的新分子上测试，再从同波的另一批分子采集经验。每次搜索为母体和后续编辑共保留五次评分。测试结果只用于比较。</p>
+<div class="stats" id="counts"></div>
+<div class="controls"><label>对比范围<select id="scope">
+<option value="primary">主要比较 · 第 3、4 波</option><option value="all">全部测试 · 第 2 至 4 波</option>
+<option value="2">第 2 波</option><option value="3">第 3 波</option><option value="4">第 4 波</option>
+</select></label></div>
+<h3 id="heading"></h3>
+<div id="comparison" class="scroll"></div>
+<p class="muted">联合通过要求搜索及三个复核种子分别比母体改善至少 0.5 kcal/mol。最差改善先取每个任务三个复核的最小值，再按靶点等权平均。失败保留在通过率分母内。</p>
+<div class="explain" id="contrast" aria-live="polite"></div>
+<h3 id="waveTitle">各波通过数</h3>
+<div id="waves" class="scroll"></div>
+<div class="panel">
+<p><strong>冷启动</strong> 全程保持初始权重。<strong>首波冻结</strong> 只学第一波，之后保持不变。</p>
+<p><strong>固定采集</strong> 每次用初始权重收集经验，到测试前统一拟合。<strong>持续更新</strong> 用更新后的权重选择下一波训练编辑。两者在同样数量的训练任务上收集反馈。</p>
+</div>
+<p id="method">第一波只训练，第二波的三个已学习策略共用同一个版本。主要比较限定在第 3、4 波，观察持续更新与固定采集的差异。训练端只使用搜索结果，复核与测试均不参与拟合。</p>
+<p class="muted">使用 DOCKSTRING 训练分区的结构与项目本地 Vina。每个初始分子来自不同的源聚类，Murcko 骨架互不重复。本实验不改动已发布的编辑策略，也不提供实验活性证据。</p>
+<div class="links"><a href="#case">逐个查看任务</a><a href="report.pdf">PDF</a><a href="comparisons.csv">对照 CSV</a><a href="submitted.sdf">提交的姿势 SDF</a></div>
+<footer><span>DEVELOPMENT ONLY　 /　 DOCKSTRING TRAIN</span><span>本地研究 · 不能用于官方排名</span></footer>
+</section>
+<section id="case"><header><span>LIGOPT　 /　 PAIRED REVIEW</span><span>研究用 · 第 2 页</span></header>
+<h2>从提交结构追到三次复核</h2>
+<p class="paper" id="paper">以下示例按主要比较中的波次、靶点与任务编号取首项，展示持续更新策略。</p>
+<div class="controls">
+<label>测试任务<select id="task"></select></label><label>策略<select id="arm"></select></label><button id="next">下一个任务</button>
+</div>
+<h3 id="identity"></h3><code id="taskName"></code>
+<div class="molecules" id="structures"></div>
+<p id="path"></p>
+<div id="review" class="scroll"></div>
+<div id="conclusion" class="explain" aria-live="polite"></div>
+<h3>同一任务在四种策略下的结果</h3>
+<div class="stats" id="peers"></div>
+<details><summary>展开此策略的 MCP 调用顺序</summary><ol id="ledger"></ol></details>
+<code id="policy"></code>
+<h3>按实际运行核算成本</h3>
+<p id="account"></p>
+<p class="muted" id="ledgerNote">对照表中多个策略可指向同一条运行记录。通过执行编号关联 executions.csv、review.csv 和 tool_calls.csv。原始工具参数与结果保存在 traces.zip 内对应编号的 tool_calls.jsonl。SDF 保存每次成功完成复核的提交姿势，包含返回母体的情况。</p>
+<div class="links"><a href="executions.csv">实际执行 CSV</a><a href="review.csv">三次复核 CSV</a><a href="tool_calls.csv">工具表</a><a href="traces.zip">原始轨迹</a><a href="analysis.json">分析 JSON</a><a href="manifest.json">校验清单</a></div>
+<footer><span>VINA　 /　 kcal/mol</span><span>分值差为母体减去提交分子</span></footer>
+</section>
+<script>
+"use strict";
+const d=/*DATA*/, $=k=>document.getElementById(k);
+if(d.exhaustiveness)$("setting").textContent="搜索和复核强度 "+d.exhaustiveness+" · 第 1 页";
+const names={cold:"冷启动",first:"首波冻结",fixed:"固定采集",rolling:"持续更新"};
+const arms=Object.keys(names),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fixed=(v,k=3)=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(k):"—";
+const pct=v=>Number.isFinite(v)?(v*100).toFixed(1)+"%":"—";
+const diff=v=>Number.isFinite(v)?fixed(v*100,1):"—";
+function table(head,rows,highlight=-1){
+ return '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(i===highlight?' class="focus"':'')+'>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function choose(el,items,selected){
+ el.replaceChildren(...items.map(([v,name])=>new Option(name,v,false,v===selected)));
+}
+const showStats=items=>items.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join("");
+const all=d.comparisons.all.scores,train=d.training,unseen=d.protocol.format==="ligopt-unseen-1";
+if(unseen){
+ document.title="冻结策略的新靶点复测 · LigOpt";
+ $("title").textContent="冻结四套策略，复测 11 个新靶点";
+ $("intro").textContent="四波学习完成后，再从训练分区取出未进入该序列的 11 个靶点。每个靶点分配 3 个全新起始骨架。每次搜索保留五次评分，复测期间不再更新策略。";
+ $("method").textContent="四套策略在原第四波测试前锁定。本次复测沿用原权重，另用新任务比较持续更新与固定采集。结果单独列出，不合并到四波主比较中。";
+ $("paper").textContent="以下按靶点和任务编号取首项，展示持续更新策略在独立复测中的表现。";
+ $("ledgerNote").textContent="每个策略在每个任务上运行一次。可用执行编号关联 executions.csv、review.csv、tool_calls.csv、SDF 和 traces.zip 中的调用原文。相同的计算输入共用结果。";
+ $("waveTitle").textContent="持续更新相对各对照的逐任务变化";
+ choose($("scope"),Object.keys(d.comparisons).map(k=>[k,k==="all"?"全部独立复测":k]),"all");
+}
+$("counts").innerHTML=showStats([["训练任务",d.training_tasks],["测试任务",all.cold.tasks],["实际执行",d.totals.tasks],["OpenAI 请求",d.totals.api_requests]]);
+if(!unseen)$("waves").innerHTML=table(["测试阶段","新靶点","任务",...Object.values(names)],["2","3","4"].map(w=>{
+ const a=d.comparisons[w].scores;
+ return ["第 "+w+" 波",a.cold.targets,a.cold.tasks,...arms.map(k=>a[k].passed)];
+}));
+const allRows=d.rows.slice().sort((a,b)=>a.wave-b.wave||a.task_id.localeCompare(b.task_id,"en"));
+choose($("arm"),Object.entries(names),"rolling");
+function show(){
+ const scope=$("scope").value,c=d.comparisons[scope],s=c.scores,e=s.rolling;
+ $("heading").textContent=$("scope").selectedOptions[0].text+"　"+e.targets+" 个靶点 · "+e.tasks+" 个任务";
+ $("comparison").innerHTML=table(["策略","搜索达标","联合通过","靶点等权通过率","最差改善","失败"],arms.map(k=>{
+  const r=s[k];return [names[k],r.search_pass,r.passed+"/"+r.tasks,pct(r.macro_pass),fixed(r.macro_worst),r.failed];
+ }),3);
+ const pair=c.paired.fixed;
+ $("contrast").textContent="持续更新与固定采集相比，"+pair.changed+" 个任务改变了提交结构。新通过 "+pair.wins+" 个，失去 "+pair.losses+" 个。通过率差为 "+diff(pair.difference)+" 个百分点。"+(pair.targets<2?"该靶点只有三个样例，单独展示计数。":"按靶点自助重采样 "+d.resamples.toLocaleString("en")+" 次，95% 区间为 ["+diff(pair.lower)+", "+diff(pair.upper)+"] 个百分点。");
+ if(unseen){
+  $("waves").innerHTML=table(["对照","新通过","失去","共同通过","均未通过","不同提交"],arms.slice(0,3).map(k=>{
+   const r=c.paired[k];return [names[k],r.wins,r.losses,r.both,r.neither,r.changed];
+  }));
+ }
+ const items=allRows.filter(r=>r.arm==="cold"&&(scope==="all"||(unseen?r.target===scope:scope==="primary"?r.wave>=3:r.wave===Number(scope)))).map(r=>[r.task_id,(unseen?"复测 · ":"第 "+r.wave+" 波 · ")+r.target+" · "+r.task_id.split("_").at(-1).slice(0,7)]);
+ choose($("task"),items,$("task").value);update();
+}
+function update(){
+ const r=d.rows.find(x=>x.task_id===$("task").value&&x.arm===$("arm").value);
+ $("identity").textContent=(unseen?"独立复测　":"第 "+r.wave+" 波　")+r.target+"　/　"+names[r.arm]+" v"+r.version+"　·　"+r.key;
+ $("taskName").textContent=r.task_id;
+ $("peers").innerHTML=showStats(arms.map(k=>{
+  const v=d.rows.find(x=>x.task_id===r.task_id&&x.arm===k);
+  return [names[k]+" · "+v.key,v.passed?"通过":v.status==="completed"?"未通过":"未完成"];
+ }));
+ $("ledger").innerHTML=r.actions.map(([a,b])=>'<li>'+esc(a+" "+b)+'</li>').join("");
+ $("policy").textContent="策略 SHA-256　"+r.policy;
+ const done=r.status==="completed";
+ $("structures").innerHTML=done?[[r.initial_smiles,"母体"],[r.selected_smiles,"提交 "+r.selected]].map(([s,t])=>'<article><strong>'+esc(t)+'</strong><img alt="'+esc(t)+'" src="'+d.images[s]+'"><code>'+esc(s)+'</code></article>').join(""):"";
+ $("path").textContent=!done?"流程状态　"+r.status:r.steps.length?r.steps.map(t=>t.parent+" → "+t.candidate+"，原子 "+t.atom+" "+t.operation+" "+t.fragment).join("　/　"):"本次提交返回母体。";
+ $("review").innerHTML=done?table(["计算","母体","提交分子","改善","判定"],[[2026,r.baseline_score,r.candidate_score,r.search_delta],...r.checks.map(c=>[c.seed,c.baseline_score,c.candidate_score,c.delta])].map(([s,a,b,g])=>[(s===2026?"搜索 ":"复核 ")+s,a.toFixed(3),b.toFixed(3),fixed(g),g>=.5?"达标":"未达标"])):"";
+ $("conclusion").textContent=(r.passed?"联合通过。":done?"未通过。":"复核不完整，保留在分母。")+"本次共调用 "+r.calls+" 次工具，生成 "+r.proposals+" 个提案，"+r.valid_edits+" 个获得评分。";
+}
+$("scope").onchange=show;$("task").onchange=update;$("arm").onchange=update;
+$("next").onclick=()=>{const t=$("task");t.selectedIndex=(t.selectedIndex+1)%t.options.length;update()};
+const u=d.totals;
+$("account").textContent=train+" 次训练运行和 "+d.protocol.budget.probes+" 次测试运行共调用 "+u.calls.toLocaleString("en")+" 次 MCP 工具。"+u.proposals.toLocaleString("en")+" 个提案中有 "+u.valid_edits.toLocaleString("en")+" 个获得评分。共登记 "+(u.search_cost+u.review_cost).toLocaleString("en")+" 次本地对接，其中 "+d.shared+" 次使用相同输入的既有结果。";
+show();
+</script></body></html>

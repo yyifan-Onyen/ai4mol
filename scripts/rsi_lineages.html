@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABL1 · 母体与排序的四组对照</title>
+<style>
+:root{color-scheme:light;--ink:#113247;--green:#076653;--line:#c8d8de;--gray:#4c6878;--paper:#fff;--red:#9a3b19;--mint:#e8f4ee;background:#edf3f5;color:var(--ink);font:16px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1140px;margin:auto;padding:16px}
+header,footer,.flex,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header,footer{font-size:.84rem;font-weight:600;letter-spacing:.07em;color:var(--green);padding:10px 0;border-bottom:1px solid var(--line)}
+footer{border:0;border-top:1px solid var(--line);color:var(--gray);margin-top:20px;letter-spacing:.02em}
+section{background:white;border-radius:18px;border:1px solid var(--line);padding:clamp(14px,4vw,46px);margin:16px 0;min-width:0}
+h1,h2,h3,p{margin:12px 0}
+h1,h2{line-height:1.32;font-size:clamp(1.43rem,3.2vw,2rem)}
+h3{font-size:1.08rem}
+.stats,.tiles,.pair{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}
+.stats>div{border-radius:12px;background:var(--mint);padding:13px;font-size:.91rem}
+.stats b{font:700 1.8rem/1.48 system-ui,sans-serif;display:block;color:var(--green);font-variant-numeric:tabular-nums}
+.tiles,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border:1px solid var(--line);padding:12px 16px;border-radius:14px;margin:14px 0;min-width:0}
+.tiles .card{margin:0}
+.note{background:var(--mint);padding:12px 16px;border-left:4px solid var(--green);border-radius:0 10px 10px 0;margin:17px 0}
+.warn{background:#fff4e6;border-color:#ba622c}
+small,.small{color:var(--gray);font-size:.89rem}
+code{overflow-wrap:anywhere;background:#f2f6f8;padding:9px;font-size:.87rem;display:block;line-height:1.5;white-space:normal;border-radius:6px}
+button,a,select{font:inherit;color:var(--green);cursor:pointer;font-weight:600}
+button,a{touch-action:manipulation}
+a{overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:4px}
+button,select{padding:7px 10px;border-radius:8px;background:white;border:1px solid #a3bab8;max-width:100%;min-height:40px}
+button:hover,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #8cc9ba;outline-offset:1px}
+.controls{justify-content:flex-start;margin:12px 0}
+.controls label{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:.89rem;font-variant-numeric:tabular-nums}
+th,td{white-space:nowrap;border-bottom:1px solid var(--line);padding:.57rem .53rem}
+th{font-weight:600;background:#f4f8fa;border-top:1.5px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+.good{color:var(--green);font-weight:700}
+.low{color:var(--red)}
+tr.active{background:var(--mint)}
+.scroll{max-width:100%;overflow:auto;margin:10px 0 18px}
+#all{max-height:440px}
+#all thead{position:sticky;top:0;z-index:1}
+#all button{padding:3px 10px;min-height:32px}
+#viewTitle{font-size:1.18rem;margin:0}
+.pair>div{text-align:center;min-width:0}
+img{width:100%;object-fit:contain;height:196px;display:block}
+.pill{background:#e6f2f1;border-radius:10px;color:var(--green);font-weight:650;padding:.23em .62em;font-size:.94em}
+#chain{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--gray)}
+#chain button{min-height:30px;padding:3px 8px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ main{padding:6px}
+ .tiles{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stats b{font-size:1.47rem}
+ .card,.note{padding:12px}
+ .pair{gap:5px}
+ img{height:auto}
+ .controls{align-items:flex-start}
+ .controls label{flex-direction:column;align-items:flex-start}
+ header,footer{gap:6px}
+}
+@media(max-width:470px){.pair{grid-template-columns:1fr}.pair img{height:140px}section{padding:12px}.stats>div{padding:9px}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+ :root{background:white;font-size:12px;line-height:1.55;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .controls,.screen,details{display:none!important}
+ main{padding:0}
+ section{display:flex;flex-direction:column;break-after:page;min-height:266mm;margin:0;padding:0;border:0}
+ section:last-child{break-after:auto}
+ header,footer{padding:1.9mm 0}
+ footer{margin-top:auto}
+ h1,h2{font-size:1.8rem;margin:4mm 0 1.4mm}
+ h3{font-size:1.13rem;margin:2.6mm 0 1mm}
+ p{margin:1.3mm 0}
+ .stats,.tiles,.pair{margin:2.5mm 0;gap:2.4mm}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stats>div{padding:2.5mm}
+ .stats b{font-size:1.62rem}
+ .tiles,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .note,.card{margin:1.6mm 0;padding:2.3mm 3mm}
+ .card p{margin:1mm 0}
+ .scroll{margin:2mm 0;overflow:visible}
+ th,td{font-size:.95rem;padding:1.58mm 1.26mm}
+ #measures td{padding:1.2mm 1.26mm}
+ .pair img{height:37mm}
+ code{padding:1.6mm 2mm}
+ #chain button{padding:0;border:0;min-height:0;color:inherit}
+}
+</style></head><body><main>
+<section id="summary">
+<header><span>LIGOPT　/　ABL1 · 1IEP</span><span>01　/　02　四轮本地对照</span></header>
+<h1>更新编辑排序，还是换一批母体</h1>
+<p>从上一轮 205 个子代的双种子结果出发，固定每组的编辑额度，分别调整两个决策。一个决定下一轮从哪些分子出发，另一个决定先试哪个位点和片段。第一轮共享 18 个提案，随后各组只使用本组反馈。</p>
+<div class="stats" id="stats"></div>
+<h3>分开看初筛、双种子筛选和提交后复核</h3>
+<div class="scroll" id="comparison"></div>
+<p class="small">每组 4 轮，每轮从 6 个母体各提出 3 个新编辑。初筛只计种子 2026，双达标还要求种子 2030 同时通过。两次均与原始母体 c0000 配对。门槛为改善至少 0.5 kcal/mol。跨组相同结构复用计算，统计按组分别计数。</p>
+<h3>每轮有多少个子代过线</h3>
+<div class="scroll" id="waves"></div>
+<p class="small">每格先列双达标的提案数，再列这一轮最好的双种子最低改善值。深度从上一轮已有的子代开始计数。深度 2 表示新结构已经成为下一轮编辑的母体。</p>
+<div class="tiles">
+<div class="card"><strong>更新母体</strong><p>固定组反复从同一批起点编辑。更新组保留双种子较弱一项表现最好的四个起点，再从最近一轮选两个不同的子代。合规筛选与去重始终开启。</p></div>
+<div class="card"><strong>更新排序</strong><p>用分子指纹及编辑前后的指纹变化拟合岭回归，预测两个种子中较低的改善。只在训练时截断到 ±2。每个母体的最后一次选择兼顾新颖性。</p></div>
+</div>
+<div id="conclusion" class="note"></div>
+<p id="cost" class="small"></p>
+<nav class="controls"><a href="#inspect">查看候选</a><a href="report.pdf">两页 PDF</a><a href="proposals.csv">提案 CSV</a><a href="measurements.csv">计算 CSV</a><a href="children.sdf">子代与母体 SDF</a><a href="all_poses.sdf">全部姿势</a><a href="analysis.json">统计 JSON</a><a href="traces.zip">决策记录</a></nav>
+<footer><span>仅限单一靶点的计算探索</span><span>无模型请求　 /　 不自动发布策略</span></footer>
+</section>
+<section id="inspect">
+<header><span>LIGOPT　/　配对复核</span><span>02　/　02　编辑与原始分数</span></header>
+<h2>从提交结果追到具体编辑</h2>
+<div class="controls">
+<label>策略<select id="arm"></select></label>
+<label>轮次<select id="wave"><option value="all">全部</option></select></label>
+<label>选择提案<select id="choice"></select></label>
+<button id="go">本组提交</button><button id="next">下一个</button>
+</div>
+<div class="card">
+<div class="flex"><h3 id="viewTitle"></h3><span class="pill" id="status"></span></div>
+<p class="small" id="chain"></p>
+<div class="pair" id="pictures"></div>
+<p class="small" id="action"></p>
+<code id="smiles"></code>
+</div>
+<p id="geometry" class="small"></p>
+<p class="screen"><a id="pose" href="poses/index.html">旋转查看双种子三维姿势</a></p>
+<h3>每个种子的原始母体与候选分数</h3>
+<div id="measures" class="scroll"></div>
+<p class="small">分数与改善均为 kcal/mol，改善等于同条件下母体分数减去候选分数。强度为 Vina exhaustiveness。表内列出工作流种子，底层 Vina 实际使用的种子另存于计算 CSV。空项表示该阶段未计算或没有有效分数。</p>
+<div class="note" id="meaning"></div>
+<p class="small" id="digest"></p>
+<div class="screen">
+<h3>本组提案</h3>
+<p>点击分子编号查看。只改变显示顺序和范围，不修改原始提交。编号只在本次实验中有效。</p>
+<div class="scroll" id="all"></div>
+</div>
+<footer><span>保持原协议与锁定结果</span><span>仍需实验验证活性</span></footer>
+</section>
+</main>
+<script>
+'use strict';
+const d=/*DATA*/;
+const get=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const titles={static:'均固定',rank:'只更新排序',parents:'只更新母体',both:'两者都更新'};
+const role={primary:'搜索',second:'第二种子',stability1:'定序 1',stability2:'定序 2',trial1:'复核 1',trial2:'复核 2',trial3:'复核 3',effort4:'加强复核',fresh1:'独立 1',fresh2:'独立 2',fresh3:'独立 3'};
+const num=v=>v==null?'—':(v<0?'−':'')+Math.abs(v).toFixed(3);
+const signed=v=>v==null?'—':(v>0?'+':'')+num(v);
+const color=v=>v==null?'—':'<span class="'+(v>=.5?'good':'low')+'">'+signed(v)+'</span>';
+const best=r=>Math.min(...r.gains);
+const figure=(s,label)=>'<div><img alt="'+esc(label)+'" src="'+s+'"><span class="small">'+esc(label)+'</span></div>';
+const table=(labels,rows)=>'<table><thead><tr>'+labels.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(cells=>'<tr>'+cells.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const rowsFor=arm=>d.rows.filter(r=>r.arm===arm);
+const confirmed=new Set(d.arms.filter(k=>d.summary[k].confirmed).map(k=>d.summary[k].selected));
+get('stats').innerHTML=[['编辑提案',d.rows.length],['新结构',d.unique],['双达标结构',d.dual],['全部复核通过',confirmed.size]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
+get('comparison').innerHTML=table(['决策方式','初筛通过','双达标','使用新母体的提案','提交','复核达标次数'],
+ d.arms.map(k=>{const z=d.summary[k],n=rowsFor(k).length,m=z.confirmation_gains.length;return [titles[k],z.first+'/'+n,z.dual+'/'+n,z.changed,esc(z.selected),
+  m?z.confirmation_gains.filter(g=>g>=.5).length+'/'+m:'保留母体']}));
+get('waves').innerHTML=table(['通过数 · 最佳值','第 1 轮','第 2 轮','第 3 轮','第 4 轮','最大深度'],
+ d.arms.map(k=>{const q=d.waves.filter(r=>r.arm===k);return [titles[k],...q.map(r=>r.dual+' · '+color(r.high)),Math.max(...q.map(r=>r.depth))]}));
+const c=d.summary, extra=c.both.dual-c.static.dual;
+get('conclusion').textContent='两者都更新与均固定相比，双达标提案'+(extra===0?'数相同':(extra>0?'增加 ':'减少 ')+Math.abs(extra)+' 个')+'。四组共锁定 '+d.selected_ids.length+' 个不同的新结构。'+
+ (confirmed.size?'其中 '+[...confirmed].join('、')+' 满足全部复核条件。':'没有新结构通过全部复核。')+'同一靶点的共享结果无法证明跨靶点泛化。';
+get('cost').textContent='共核对 '+d.measures.length+' 个计算结果，含 '+(d.measures.length-d.fresh)+' 次缓存复用、'+d.failed+' 次失败。具体编辑与 3D 文件按编号对应。每个提案享有相同的筛选预算，后续计算按达标情况触发。';
+const arms=get('arm'),wave=get('wave'),choice=get('choice');
+for(const k of d.arms) arms.add(new Option(titles[k],k));
+for(let i=1;i<=4;i++) wave.add(new Option('第 '+i+' 轮',String(i)));
+let visible=[];
+function jump(id){
+ wave.value='all';refresh(id);
+}
+function show(){
+ const arm=arms.value, r=visible.find(t=>t.cid===choice.value), selected=d.summary[arm];
+ if(!r) throw Error('Missing proposal');
+ const leader=r.cid===selected.selected;
+ const status=leader?(selected.confirmed?'已提交 · 全部复核达标':'已提交 · 复核未全通过'):r.dual?'双达标 · 本组未提交':'双种子未达标';
+ get('viewTitle').textContent=titles[arm]+'　/　第 '+r.wave+' 轮　/　'+r.cid;
+ get('status').textContent=status;
+ const [before,after]=d.images[[r.parent_id,r.cid,r.edit.atom_index].join('-')];
+ get('pictures').innerHTML=figure(before,'母体 '+r.parent_id+' · 黄色为连接位点')+figure(after,'子代 '+r.cid+' · 绿色为新增原子');
+ const earlier=rowsFor(arm),path=[r.cid];let current=r;
+ while(current){
+  if(path.includes(current.parent_id)) throw Error('Circular lineage');
+  path.unshift(current.parent_id);
+  current=earlier.find(s=>s.cid===current.parent_id);
+ }
+ const controls=get('chain'); controls.replaceChildren('从前一批子代起算');
+ path.forEach((k,i)=>{
+   if(i)controls.append('→');
+   if(i>0&&i<path.length-1){
+     const a=document.createElement('button');a.textContent=k;a.onclick=()=>jump(k);controls.append(a);
+   }else controls.append(k);
+ });
+ get('smiles').textContent=r.smiles;
+ get('action').textContent='在母体原子索引 '+r.edit.atom_index+' 连接 '+r.edit.fragment_smiles+'。本次训练使用 '+
+  d.waves.find(w=>w.wave===r.wave&&w.arm===arm).labelled+' 个有效样本。预测较低改善 '+signed(r.estimate)+'，实测 '+signed(best(r))+'。'+(r.probe?'该提案兼顾特征新颖性。':'');
+ get('pose').href='poses/index.html#'+r.cid;
+ get('geometry').textContent='两个搜索姿势的骨架 RMSD 为 '+d.geometry[r.cid].toFixed(2)+' Å。表内骨架列为相对参考姿势的 35 个重原子 RMSD，仅供诊断。';
+ if(d.assays){const hit=d.assays.records[r.cid];get('geometry').textContent+=' 在 '+d.assays.rows+' 条小鼠 ABL1 训练记录中，完全匹配 '+hit.exact_rows.length+' 条。邻近分子的活性不代表本分子。'}
+ const checked=d.measures.filter(m=>m.cid===r.cid);
+ get('measures').innerHTML=table(['阶段','种子','强度','母体','候选','改善','骨架 Å','达到 0.5'],Object.keys(role).map(k=>{
+    const v=checked.find(m=>m.stage===k),[seed,effort]=d.stages[k];
+    return [role[k],seed,effort,num(v?.baseline),num(v?.score),color(v?.gain),v?.core_rmsd_A?.toFixed(2)??'—',v?(v.meets_minimum==null?'失败':v.meets_minimum?'是':'否'):'—'];
+ }));
+ const cross=d.arms.filter(a=>a!==arm&&d.summary[a].selected===r.cid).map(a=>titles[a]);
+ const note=leader?'提交后按原协议核对三个配对种子、一次加强搜索、三个独立高强度种子。七次均达到门槛才算通过，不允许改交。':
+   r.dual?'本组按两次筛选和两次定序的最低改善量排序，锁定后不改交。':'该子代不满足两次改善均达到 0.5 的条件，未进入本组定序。';
+ get('meaning').className='note'+(leader&&selected.confirmed?'':' warn');
+ get('meaning').textContent=status+'。'+note+(cross.length?'“'+cross.join('”“')+'”组也有此结构的提交。表中合并同一结构的计算。':'');
+ get('digest').textContent='提交锁定文件 SHA-256　'+d.lock;
+ get('digest').style.overflowWrap='anywhere';
+ get('all').innerHTML=table(['编号','轮次','母体','深度','种子 2026','种子 2030','双达标','本组提交'],visible.map(z=>[
+  '<button data-cid="'+esc(z.cid)+'">'+esc(z.cid)+'</button>',z.wave,esc(z.parent_id),z.depth,color(z.gains[0]),color(z.gains[1]),z.dual?'是':'否',z.cid===selected.selected?'是':'否']));
+ get('all').querySelectorAll('button').forEach(b=>{
+   if(b.dataset.cid===r.cid)b.closest('tr').classList.add('active');
+   b.onclick=()=>{choice.value=b.dataset.cid;show();get('viewTitle').scrollIntoView({block:'center'})};
+ });
+}
+function refresh(id){
+ const k=arms.value,selected=d.summary[k].selected;
+ visible=rowsFor(k).filter(r=>wave.value==='all'||r.wave===Number(wave.value)).sort((a,b)=>best(b)-best(a)||a.cid.localeCompare(b.cid));
+ choice.replaceChildren(...visible.map(r=>new Option(r.cid+(r.cid===selected?' · 提交':'')+'  '+signed(best(r)),r.cid)));
+ choice.value=[id,selected,visible[0].cid].find(t=>visible.some(r=>r.cid===t));
+ get('go').disabled=selected==='c0000';get('go').textContent=selected==='c0000'?'本组保留母体':'本组提交';
+ show();
+}
+arms.onchange=()=>refresh();wave.onchange=()=>refresh();choice.onchange=show;
+get('go').onclick=()=>jump(d.summary[arms.value].selected);
+get('next').onclick=()=>{choice.selectedIndex=(choice.selectedIndex+1)%visible.length;show()};
+arms.value='both';
+refresh();
+</script></body></html>

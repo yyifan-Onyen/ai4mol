@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRBN · LWK · YY1 | 分子胶候选筛选</title>
+<style>
+:root{--ink:#152d30;--sub:#486466;--pale:#edf2ee;--teal:#006e64;--teal2:#e1f3ee;--warm:#a54d21;--edge:#d7e3dd;--amber:#f6a34e;--sans:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{background:#f2f5f0;margin:0;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+main{width:min(1300px,96%);margin:0 auto;padding:20px 12px 26px}
+p,h1,h2,h3{margin:0}header,.line,.controls,.tabs,.summary,.foot,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.line,.foot,header{justify-content:space-between}.over{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.45px;color:var(--teal)}
+.tag{border-radius:4px;padding:4px 9px;background:var(--teal2);color:var(--teal);font-size:12px;font-weight:650;white-space:nowrap}
+h1{font-size:clamp(25px,3.6vw,40px);font-weight:720;letter-spacing:-1px;margin:5px 0}
+h2{font-size:20px;font-weight:680}h3{font-size:14px}a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}a:hover{color:#004b44}
+button,.btn{font:inherit;font-weight:570;cursor:pointer;border:1px solid var(--edge);border-radius:7px;color:var(--teal);background:white;padding:6px 12px;text-decoration:none;white-space:nowrap}
+:focus-visible{outline:3px solid #dd8a31;outline-offset:1px}
+button:hover,.btn:hover{background:#f2f9f4}button[aria-pressed=true],.btn.main{background:var(--teal);border-color:var(--teal);color:white}
+.sub,small{color:var(--sub);font-size:13px}.sub{line-height:1.72}
+.summary{margin:16px 0 18px;gap:0;background:#123937;color:white;padding:16px 20px;border-radius:12px;align-items:stretch}
+.stat{flex:1;display:flex;flex-direction:column;gap:4px;padding:0 20px;border-left:1px solid #416360}.stat:first-child{flex:1.6;border:0;padding-left:1px}.stat:last-child{padding-right:1px}
+.stat b{font-size:23px;font-weight:630}.stat span{font-size:12px;color:#c4deda}.stat b em{color:#ffc076;font-style:normal}.summary .stat:first-child b{font-size:21px}
+.grid{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:18px 20px;min-width:0}
+.controls{gap:6px;font-size:13px}.controls button{padding:4px 9px}
+.intro{margin:5px 0 14px}.muted{color:#647d7b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 5px;text-align:center;white-space:nowrap}td{border-bottom:1px solid #e6ede9}
+th{font-size:12px;font-weight:530;background:#f2f6f3;color:#3f605e}th:first-child,td:first-child{text-align:left;padding-left:9px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9f6}tr.active{background:#e9f6f0;box-shadow:inset 3px 0 var(--teal)}tbody tr.active:hover{background:#e0f3ec}
+td button{border:0;background:transparent;font-size:14px;padding:2px 0;color:var(--ink);font-weight:640}td small{font-size:10px;letter-spacing:.05em;display:block}
+.hit{font-weight:680;color:#016658}.fail{color:#8e5733}td .tag{padding:3px 6px;font-size:11px}.fail.tag{color:#86592f;background:#f7efe3}
+.legend{display:flex;flex-wrap:wrap;gap:10px 17px;font-size:12px;padding:10px 0 0;color:var(--sub)}
+.dot{height:9px;width:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.caution{font-size:13px;line-height:1.75;background:#f9f5ec;color:#6a502b;padding:11px 14px;border-radius:8px;margin-top:12px}
+#detail{display:flex;flex-direction:column;gap:11px}
+#name{font-size:23px}#identifier{color:#5d7876;font-family:ui-monospace,monospace;font-size:13px}
+#chem{display:grid;grid-template-columns:minmax(0,1fr) 154px;align-items:center;gap:9px}
+#drawing{min-width:0}#drawing svg{width:100%;height:auto;display:block;max-height:145px}
+#profile{display:flex;flex-direction:column;font-size:13px;color:var(--sub);gap:6px}#profile strong{font-weight:620;color:var(--ink)}
+#smiles{display:block;overflow-wrap:anywhere;word-break:break-all;font-size:12.5px;line-height:1.5;background:#f1f6f4;border-radius:7px;padding:9px 10px;user-select:all}
+#scene{position:relative;background:#112d32;border-radius:10px;color:white;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(218px,19.5vw,268px);cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#floatButtons{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+#floatButtons button{color:#e5f1e9;font-size:12px;background:#1e4146;border-color:#537273;padding:3px 9px}
+#floatButtons button:hover{background:#355e61}
+#poseTitle{position:absolute;left:12px;top:11px;color:#cae5e1;font-size:12px;pointer-events:none}
+#scene .legend{padding:9px 12px;color:#c6dbd9;background:#17383e;gap:6px 15px;align-items:center}
+#scene .legend span:last-child{margin-left:auto}
+#models{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#models button{font-size:13px;padding:5px 2px;line-height:1.5}
+#models button span{display:block;font-size:11px;opacity:.85;font-weight:470}
+#models button.bad:not([aria-pressed=true]){color:#9c501e;background:#fdf3e9}
+#metric{white-space:normal;font-size:13px;line-height:1.8;background:#f6f9f7;border-radius:8px;padding:9px 12px}
+#metric strong{color:var(--teal)}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:14px 0}
+.bottom p{font-size:13px;line-height:1.8;margin-top:7px;color:var(--sub)}
+details summary{cursor:pointer;color:var(--teal);font-weight:620}details p,details li{font-size:13px;color:var(--sub);line-height:1.9}
+details ol{padding-left:20px}details li+li{margin-top:6px}
+.foot{margin:16px 0 0;gap:7px;font-size:12px;color:var(--sub)}.foot div{display:flex;flex-wrap:wrap;gap:14px}
+strong{font-weight:660}#thresholdReadout{color:var(--teal)}
+#openDetail{display:none}
+@media(max-width:1050px){.panel{padding:15px 14px}.summary{padding:13px}.stat{padding:0 14px}.stat b,.summary .stat:first-child b{font-size:19px}#chem{grid-template-columns:minmax(0,1fr) 119px}th,td{font-size:12px;padding:9px 3px}#models button{font-size:12px}#scene .legend span:last-child{display:none}}
+@media(max-width:940px){main{max-width:770px}.grid,.bottom{grid-template-columns:1fr}.bottom{gap:10px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:14px 0}.stat{padding:0 12px}.stat:nth-child(odd){padding-left:0;border:0}canvas{height:295px}#chem{grid-template-columns:minmax(0,1fr) 155px}#openDetail{display:inline}.back{display:inline!important}}
+@media(max-width:510px){main{padding:14px 3px;width:97%}.over{font-size:10px}th,td{font-size:11px;padding:8px 2px}td button{font-size:12px}td:first-child,th:first-child{padding-left:6px}h2{font-size:18px}.btn{padding:5px 9px;font-size:12px}.stat b,.summary .stat:first-child b{font-size:16px}.stat span{font-size:11px}.summary .stat:first-child b{font-size:clamp(11px,3.4vw,15px);white-space:nowrap}.summary{margin:12px 0}.sub{font-size:12px}.panel{padding:13px 10px}.short{display:none}#chem{grid-template-columns:1fr}#drawing svg{max-height:132px}#profile{flex-direction:row;flex-wrap:wrap;justify-content:center;font-size:12px;gap:10px}#models{grid-template-columns:repeat(3,minmax(0,1fr))}#scene .legend{font-size:11px;gap:7px}canvas{height:220px}.controls{gap:4px}.controls button{padding:4px 6px}}
+#summaryText{color:#d5f0e8}#page2{display:none}.conclusions{margin:15px 0}
+@media(max-width:510px){.short.local{display:table-cell}.summary .stat:first-child b{font-size:16px}td:first-child,th:first-child{padding-left:3px}.stat{min-width:0}}
+@page{size:A4;margin:10mm}
+@media print{
+ body,html{print-color-adjust:exact;-webkit-print-color-adjust:exact;background:white}
+ body{zoom:.625;font-size:16px}main{width:1140px;max-width:none;margin:0 auto;padding:0}
+ .summary{display:flex}.summary .stat b{font-size:23px}.stat span{font-size:15px}
+ #comparison .action,.btn,.controls,.back,#floatButtons,#openDetail,.foot div{display:none!important}
+ .grid{grid-template-columns:1.04fr 1fr}.panel{padding:16px}
+ .sub,.bottom p,.caution,details li,.foot{font-size:16px;line-height:1.65}
+ .bottom{grid-template-columns:1fr 1fr 1fr;gap:11px}
+ .bottom h3,details h3{font-size:17px}details ol{margin-bottom:6px}details summary{font-size:19px;list-style:none}
+ td,th{padding:9px 4px;font-size:14px}td button{font-size:16px}td small{font-size:12px}
+ #detail{gap:11px}#chem{grid-template-columns:minmax(0,1fr) 120px}
+ #models{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #models button{font-size:14px}#scene canvas{height:260px}.short{display:table-cell}
+ #page2{display:block;break-before:page}.others{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+ #page2>h2{font-size:30px;margin:4px 0}.chemical>svg{display:block;width:100%;height:152px}
+ .chemical p{font-size:16px;margin:6px 0;color:var(--teal)}
+ .chemical code{font-size:14px;display:block;overflow-wrap:anywhere}
+ #comparison .legend{font-size:14px} #detail{gap:16px}#detail .sub{font-size:17px}#scene canvas{height:310px}#metric{font-size:16px} #drawing svg{max-height:172px}.over{font-size:14px}
+}
+</style></head>
+<body><main>
+<header>
+<div><div class="over">LIGOPT &nbsp;/&nbsp; 7U8F &nbsp;·&nbsp; P25490 &nbsp;/&nbsp; <span id="stamp"></span></div><h1>CRBN 与 YY1 的分子胶候选</h1>
+<p class="sub">从 LWK 出发，比较新增基团在不同预测结构中接近 YY1 的频率。所有结果均为计算预测。</p></div>
+<div class="line"><a class="btn" href="comparison.csv" download>对比表 CSV</a><a class="btn" href="shortlist.sdf" download>入选 SDF</a><a class="btn main" href="candidates.sdf" download>配体合集 SDF</a></div>
+</header>
+<div class="summary">
+ <div class="stat"><span>三项复核后优先查看</span><b><em id="recommended"></em></b></div>
+ <div class="stat"><span>CRBN 单受体对接提交</span><b id="binary"></b></div>
+ <div class="stat"><span>三元主筛选首位</span><b id="primary"></b></div>
+ <div class="stat"><span>主筛选通过数 · 4 Å</span><b id="numPassed"></b></div>
+</div>
+<div class="grid">
+<section class="panel" id="comparison">
+<div class="line"><h2>接触复现次数</h2><div class="controls" aria-label="修改距离阈值"><button data-cut="3.5">3.5 Å</button><button data-cut="4.0" aria-pressed="true">4.0 Å</button><button data-cut="4.5">4.5 Å</button></div></div>
+<p class="sub intro"><span class="action">点击分子查看结构。</span>计数要求新增重原子在阈值内靠近 YY1，且该姿势通过几何检查。每个种子有 3 个结构。<b id="thresholdReadout"></b></p>
+<table><thead><tr><th>配体 · 来源</th><th>种子 17</th><th>种子 101</th><th class="short" title="新增基团与 YY1 的最近距离，取 6 个模型的中位数">中位 Å</th><th>判定</th><th title="补充种子 307，固定 4 Å，不参与初选">307</th><th title="OpenFold3，无提示条件，固定 4 Å">OF3</th><th class="short local" title="局部对接后的附加检查，固定 4 Å">局部</th></tr></thead><tbody id="table"></tbody></table>
+<div class="legend"><span>排序以主筛选 4 Å 为准</span><span>307、OF3 和局部复查均固定为 4 Å</span><a id="openDetail" href="#detail">查看所选结构 ↓</a></div>
+<div class="caution" id="conclusion" style="background:#ecf6f1;color:#164e46"></div>
+<div class="caution" id="primaryNote"></div>
+</section>
+<section class="panel" id="detail">
+<div class="line"><div class="line"><h2 id="name"></h2><span id="identifier"></span><span id="status" class="tag"></span></div>
+<div class="line" id="files"><a class="btn" id="sdf" download>代表 SDF</a><a class="btn" id="cif" download>代表 mmCIF</a></div></div>
+<div id="chem"><div id="drawing"></div><div id="profile"></div></div>
+<code id="smiles"></code>
+<div id="scene"><canvas aria-label="CRBN 配体 YY1 预测局部结构。可拖动或用方向键旋转，正负号缩放" tabindex="0" id="canvas"></canvas>
+<div id="poseTitle"></div><div id="floatButtons"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button><button id="reset">复位</button></div>
+<div class="legend"><span><i class="dot" style="background:#70a6e2"></i>CRBN</span><span><i class="dot" style="background:#49c6ad"></i>YY1</span><span><i class="dot" style="background:#f5faf8"></i>配体</span><span><i class="dot" style="background:#ffbb62"></i>新增基团</span><span>拖动旋转 · 方向键可用</span></div></div>
+<div id="models" aria-label="六个结构的最近距离"></div>
+<div id="metric" aria-live="polite"></div>
+<p class="sub" id="independent"></p>
+<div class="sub" style="border-top:1px solid var(--edge);padding-top:10px"><b>代表文件</b>　按种子与序号选取首个合格姿势。上方六个距离按钮只切换视图。<br><span style="font-size:12px">InChIKey　<code id="key" style="user-select:all;overflow-wrap:anywhere"></code></span></div>
+<a class="back" style="display:none" href="#comparison">换一个分子 ↑</a>
+</section>
+</div>
+<div class="panel conclusions"><h3>如何理解三种选择</h3><p class="sub" id="ranking"></p><p id="counts" class="sub"></p></div>
+<section id="page2"><span class="over">LIGOPT　/　7U8F · P25490　/　02</span><h2>复核依据与局限</h2><p id="examples" class="sub"></p><div class="others"></div></section>
+<div class="bottom">
+<div class="panel"><h3>01　无配体对照</h3><p id="context"></p></div>
+<div class="panel"><h3>02　二元对接复查</h3><p id="binaryNote"></p></div>
+<div class="panel"><h3>03　结论边界</h3><p id="limits"></p></div>
+</div>
+<details class="panel" id="methods">
+<summary>输入、筛选标准与原子编号</summary>
+<ol>
+<li>母体取自 7U8F 的 A 链 LWK，保留中性形式和原立体构型。只使用 CRBN 已解析的 69–442 位，去掉 IKZF2、DDB1、离子与水。靶蛋白采用人全长野生型 YY1 的 414 个残基。主预测只给 CRBN 模板与 11 个口袋残基的软提示，YY1 使用序列和多序列比对，未指定接触位点。</li>
+<li>位点为规范 LWK 的 RDKit 一基编号。母体 9、17、18、19、24、25 分别映射到 7U8F 中的 C3、C27、C28、C29、C1、C6。工具用零基序号。源幻灯片没有给出可读的完整原子对照表。</li>
+<li>固定母体重原子，对芳香 C–H 位点上的取代基做 UFF 预筛，再逐批编辑、对接和提交。Vina 分数只反映 CRBN 单受体对接。配对复查只比较已提交的分子和母体。</li>
+<li>主预测用 Boltz‑2，每个化合物各运行种子 17 和 101，每组 3 个结构。每个姿势须保留立体构型，配体重原子键长 1.0–2.1 Å，蛋白与配体重原子间距 ≥2 Å，新增范德华重叠 ≤0.6 Å，保留至少 6 个原口袋残基，按口袋 Cα 对齐后戊二酰亚胺锚定部分 RMSD ≤2 Å。这些几何检查为本次运行补充。</li>
+<li>新增基团到 YY1 的最短重原子距离 ≤4 Å 且几何合格，在两组中均至少 2/3 才通过。并列依次比较较差一组、两组合计、3.5 Å 合计、锚定 RMSD 中位数与名称。微小几何差异不足以判断效力。3.5 Å、4.5 Å 和种子 307 为敏感性检查。</li>
+<li>局部复查从每个共预测姿势出发，按口袋 Cα 对齐到 7U8F，去掉 YY1，在固定 CRBN 上用 Vina 局部优化配体。再把原预测 YY1 放回同一坐标系。统计锚定 RMSD ≤2 Å、配体与 YY1 最近距离 ≥2 Å、新增基团到 YY1 距离 ≤4 Å 且与 YY1 的最大重叠 ≤0.6 Å 的姿势。此项仅用于考察位姿敏感性，未重新优化蛋白或计算三元结合能。</li>
+<li>补充种子 307 沿用相同的几何标准。OpenFold3 使用种子 2026 和多序列比对，不提供模板或口袋提示。两项复核均以 4 Å 为限。三维视图显示局部 Cα 轨迹，虚线标记重原子距离。</li>
+</ol></details>
+<footer class="foot"><span>仅供研究筛选　·　未验证结合、泛素化、细胞降解或抗肿瘤活性</span>
+<div><a href="https://www.rcsb.org/structure/7U8F">7U8F</a><a href="https://www.rcsb.org/ligand/LWK">LWK</a><a href="https://www.uniprot.org/uniprotkb/P25490/entry">人 YY1</a><a href="review.json" download>复核摘要 JSON</a></div></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s),num=(v,n=2)=>v==null?'—':v.toFixed(n),fmt=v=>v==null?'—':v+'/3'
+const src={slide:'PPT 对照',extension:'扩展',parent:'母体'}
+const failures={stereochemistry:'立体构型',bond_lengths:'键长',protein_ligand_separation:'原子间距',anchor_rmsd:'锚定 RMSD',retained_pocket:'口袋保留',added_overlap:'范德华重叠'}
+
+const rows=data.rows
+let selected=rows.find(x=>x.id===data.review.recommended)||rows[0],cut='4.0',index=0,yaw=-.14,pitch=.38,zoom=1,drag=null
+const canvas=$('#canvas'),ctx=canvas.getContext('2d')
+const nameOf=id=>rows.find(r=>r.id===id)?.name??'暂无'
+$('#numPassed').textContent=rows.filter(r=>r.pass4).length+' / '+(rows.length-1)
+$('#stamp').textContent=data.date+' UTC · '+data.origin
+$('#recommended').textContent=nameOf(data.review.recommended)
+$('#primary').textContent=nameOf(data.primary)
+$('#binary').textContent=nameOf(data.binary)
+$('#conclusion').textContent=data.review.conclusion
+$('#primaryNote').textContent=data.review.primary+' 主筛选只比较两组 Boltz-2 结果，极小的锚定 RMSD 差异可能改变顺序。'
+$('#binaryNote').textContent=data.review.binary
+$('#context').textContent=data.review.context
+$('#limits').textContent=data.review.limitations
+$('#ranking').textContent='二元对接只看 CRBN。主筛选要求两个种子各至少 2/3 个姿势合格。综合推荐还要求种子 307、OpenFold3 和局部复查各至少一半合格，依次比较最低通过比例、平均通过比例和主筛选名次。这是探索性的复核顺序，不能预测效力。'
+$('#counts').textContent='本轮编辑 '+data.calls.edit_ligand+' 批，评估 '+data.calls.evaluate_candidate+' 次，提交 '+data.calls.submit_candidate+' 次。主筛选共 '+data.structures+' 个结构。'
+const examples=rows.filter(r=>r.pass4&&r.id!==selected.id).slice(0,4)
+$('#examples').textContent=examples.length?'按主筛选顺序展示推荐之外的 '+examples.length+' 个入选结构。全部结果见第一页。':'没有其他入选结构。'
+$('.others').innerHTML=examples.map(r=>'<div class="panel chemical"><div class="line"><h2>'+r.name+'</h2><small>'+r.id+' · '+src[r.source]+'</small></div>'+r.svg+'<p>种子 307　'+r.hold+'/3　　 OpenFold3　'+r.other+'/5　　 局部　'+r.local+'/6</p><code>'+r.smi+'</code></div>').join('')
+for(const link of document.querySelectorAll('a[download][href]'))if(!data.files[link.getAttribute('href')])link.hidden=true
+document.addEventListener('click',async event=>{
+ const link=event.target.closest('a[download]'), filename=link?.getAttribute('href')
+ if(!data.files[filename])return
+ event.preventDefault()
+ const bytes=Uint8Array.from(atob(data.files[filename]),c=>c.charCodeAt(0))
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const url=URL.createObjectURL(await new Response(stream).blob())
+ const a=document.createElement('a');a.href=url;a.download=filename;a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+})
+
+
+
+function drawTable(){
+ let n=0
+ $('#table').innerHTML=rows.map(r=>{
+  const a=r.counts?.[cut],pass=a && Math.min(...a)>=2
+  if(pass)n++
+  return '<tr data-key="'+r.id+'" class="'+(r.id===selected.id?'active':'')+'"><td><button aria-label="查看 '+r.name+'">'+r.name+'</button><small>'+src[r.source]+'</small></td>'+
+   [0,1].map(k=>'<td class="'+(a && a[k]>=2?'hit':'muted')+'">'+fmt(a?.[k])+'</td>').join('')+
+   '<td class="short">'+num(r.med)+'</td><td>'+(a?'<span class="tag '+(pass?'':'fail')+'">'+(pass?'通过':'未过')+'</span>':'对照')+'</td><td>'+fmt(r.hold)+'</td><td>'+(r.other==null?'—':r.other+'/5')+'</td><td class="short local">'+(r.local==null?'—':r.local+'/6')+'</td></tr>'
+ }).join('')
+ $('#thresholdReadout').textContent='当前 '+cut+' Å 下有 '+n+' 个通过。'
+ document.querySelectorAll('tr[data-key]').forEach(node=>node.onclick=()=>{
+  selected=rows.find(r=>r.id===node.dataset.key)
+  for(const tr of document.querySelectorAll('tr[data-key]'))tr.classList.toggle('active',node===tr)
+  update()
+  if(innerWidth<=940)$('#detail').scrollIntoView({block:'start'})
+ })
+}
+document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{
+ cut=b.dataset.cut
+ document.querySelectorAll('[data-cut]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b))
+ drawTable();showPose(index)
+})
+function update(){
+ const r=selected
+ $('#name').textContent=r.name
+ $('#identifier').textContent=r.id
+ $('#status').textContent=r.rank?'4 Å · 第 '+r.rank+' 位':(r.site?'4 Å · 未通过':'母体对照')
+ $('#status').className='tag '+(r.site&&!r.rank?'fail':'')
+ $('#files').style.display=r.samples.some(v=>v.valid)?'':'none'
+ $('#sdf').href=r.id+'.sdf'
+ $('#cif').href=r.id+'.cif'
+ $('#drawing').innerHTML=r.svg
+ $('#profile').innerHTML='<strong>'+r.formula.replace(/([0-9]+)/g,'<sub>$1</sub>')+'</strong><span>'+num(r.mw)+' g/mol</span>'+
+  (r.site?'<span>位点 '+r.site+' · CCD '+r.ccd+'</span><span>固定初筛 '+r.hits+'/3</span>':'<span>蓝色为测试位点</span>')
+ $('#smiles').textContent=r.smi
+ $('#smiles').title=r.key; $('#key').textContent=r.key
+ $('#independent').textContent=r.site?'主筛选原始 4 Å 接触 '+r.raw.join('/3、')+'/3。OpenFold3 的 5 个姿势中，'+(r.other_valid??'…')+' 个几何合格，'+(r.other??'…')+' 个同时满足 4 Å 接触。在 CRBN 上局部优化后，'+r.local+'/6 个姿势满足与原 YY1 的接近和重叠要求。':'未修改母体无新增原子，下方和图中的距离均指整颗 LWK 到 YY1 的最短距离。OpenFold3 的 '+(r.other_valid??'…')+'/5 个姿势几何合格。'
+ $('#models').innerHTML=r.samples.map((s,k)=>'<button data-pose="'+k+'" class="'+(s.valid?'':'bad')+'"><span>'+s.seed+' · '+s.index+'</span>'+num(s.view.d)+' Å</button>').join('')
+ document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>showPose(+b.dataset.pose))
+ showPose(Math.max(0,r.samples.findIndex(s=>s.valid)))
+}
+function showPose(k){
+ index=k
+ const s=selected.samples[index],v=s.view
+ const verdict=selected.site?(s.added[cut]&&s.valid?'达标':(s.valid?'距离超出阈值':'几何未过')):'母体'
+ document.querySelectorAll('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pose===index))
+ $('#poseTitle').textContent='种子 '+s.seed+'　模型 '+s.index+' / 3'
+ $('#metric').innerHTML='<strong>'+v.label+'　'+num(v.d,3)+' Å</strong>　·　'+cut+' Å 下'+verdict+'<br>锚定 RMSD '+num(s.anchor,3)+' Å　·　保留口袋 '+s.pocket+'/11'+(s.overlap===null?'':'　·　最大重叠 '+num(s.overlap)+' Å')+
+  (s.valid?'':'<br>未通过检查　'+s.problems.map(x=>failures[x]||x).join('、'))
+
+ draw()
+}
+function draw(){
+ let width=canvas.clientWidth,height=canvas.clientHeight
+ if(!width || !height)return
+ const dpr=Math.min(2,devicePixelRatio||1)
+ canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)
+ const v=selected.samples[index].view,scale=zoom*Math.min(width/22,height/15.4)
+ const cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw)
+ function proj([x,y,z]){
+  const u=x*cy+z*sy,depth=z*cy-x*sy
+  return [width*.5+u*scale,height*.60-(y*cp-depth*sp)*scale,depth*cp+y*sp]
+ }
+ function line(a,b,col,w,opacity=1){
+  ctx.globalAlpha=opacity;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalAlpha=1
+ }
+ v.chains.forEach((chains,i)=>{
+  for(const chain of chains){
+   const a=chain.map(proj),col=i?'#49c6ad':'#70a6e2'
+   ctx.globalAlpha=.43;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=col;ctx.lineWidth=scale*.43
+   ctx.beginPath();ctx.moveTo(a[0][0],a[0][1])
+   for(let k=1;k<a.length-1;k++){
+    const r=a[k],p=a[k+1];ctx.quadraticCurveTo(r[0],r[1],(r[0]+p[0])/2,(r[1]+p[1])/2)
+   }
+   ctx.lineTo(a.at(-1)[0],a.at(-1)[1]);ctx.stroke();ctx.globalAlpha=1
+  }
+ })
+ const lig=v.lig.map(proj),res=v.res.map(proj),a=lig[v.li],b=res[v.ti]
+ const shapes=[]
+ function ball(pt,color,r){
+  const [x,y,z]=pt,radius=r*scale
+  shapes.push([z,()=>{ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2)
+    let g=ctx.createRadialGradient(x-radius*.34,y-radius*.46,radius*.07,x,y,radius)
+    g.addColorStop(0,'#fff');g.addColorStop(.5,color);g.addColorStop(1,color+'bb')
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#07292d80';ctx.lineWidth=.5;ctx.stroke()}])
+ }
+ function stick(p,q,col,thick){shapes.push([(p[2]+q[2])/2-.2,()=>line(p,q,col,scale*thick)])}
+ for(const [i,j] of v.bonds) stick(lig[i],lig[j],v.extra.includes(i)||v.extra.includes(j)?'#f2a345':'#b5cbcd',.17)
+ for(const [i,j] of v.res_bonds) stick(res[i],res[j],'#40af98',.175)
+ for(let k=0;k<lig.length;k++)ball(lig[k],v.extra.includes(k)?'#ffae3a':({N:'#92baff',O:'#ff9189'}[v.elements[k]]||'#e3efed'),v.extra.includes(k)?.40:.275)
+ for(let k=0;k<res.length;k++)ball(res[k],'#54d3b1',k===v.ti?.35:.225)
+ shapes.sort((a,b)=>a[0]-b[0]);shapes.forEach(s=>s[1]())
+ const dx=b[0]-a[0],dy=b[1]-a[1],dist=Math.max(.1,Math.hypot(dx,dy)),unit=[dx/dist,dy/dist]
+ if(dist>scale){
+  ctx.setLineDash([3,4]);line([a[0]+unit[0]*scale*.46,a[1]+unit[1]*scale*.46],[b[0]-unit[0]*scale*.4,b[1]-unit[1]*scale*.4],'#ffd18e',1.7);ctx.setLineDash([])
+ }
+ const text=v.label+'   '+num(v.d)+' Å'
+ ctx.font='600 12px system-ui,sans-serif'
+ const box=ctx.measureText(text).width+17
+ const bx=Math.min(width-box-8,Math.max(7,b[0]+(b[0]<width*.53?22:-box-22))),by=Math.min(height-31,Math.max(42,b[1]-37))
+ line(b,[bx+box/2,by+10],'#9edaca',.85,.78)
+ ctx.fillStyle='#092526ed';ctx.fillRect(bx,by,box,23);ctx.fillStyle='#d8fff5';ctx.fillText(text,bx+8,by+15.5)
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.012;pitch+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()}
+canvas.onlostpointercapture=()=>drag=null
+function resize(s){zoom=Math.max(.48,Math.min(2.8,zoom*s));draw()}
+$('#plus').onclick=()=>resize(1.18);$('#minus').onclick=()=>resize(1/1.18)
+$('#reset').onclick=()=>{yaw=-.14;pitch=.38;zoom=1;draw()}
+canvas.onkeydown=e=>{
+ if(e.key==='+'||e.key==='=')resize(1.18)
+ if(e.key==='-')resize(1/1.18)
+ if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=({ArrowLeft:-.12,ArrowRight:.12}[e.key]||0);pitch+=({ArrowUp:-.12,ArrowDown:.12}[e.key]||0);draw()}
+}
+new ResizeObserver(draw).observe(canvas)
+drawTable();update()
+</script></body></html>

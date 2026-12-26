@@ -1,0 +1,134 @@
+{
+  "format": "ligopt-review-1",
+  "pdb": "1IEP",
+  "uniprot": "P00520",
+  "method": "interactive",
+  "scoring": "vina",
+  "baseline": "c0000",
+  "selected": "c0002",
+  "seed": 2026,
+  "threshold": 0.5,
+  "steps": 2,
+  "dockings": 3,
+  "available": [
+    "get_task_state",
+    "inspect_ligand",
+    "edit_ligand",
+    "evaluate_candidate",
+    "get_history",
+    "review_failures",
+    "submit_candidate",
+    "inspect_contact_evidence",
+    "inspect_pose_agreement",
+    "check_candidate_assay",
+    "read_pdb_entry",
+    "read_uniprot_record",
+    "read_alphafold_db",
+    "read_string_partners",
+    "read_uniref90_cluster",
+    "read_mmseqs_alignments",
+    "search_assay_evidence"
+  ],
+  "search": {
+    "baseline": -9.807,
+    "selected": -11.976,
+    "passed": true
+  },
+  "review": {
+    "baseline": -12.936,
+    "selected": -8.991,
+    "passed": false,
+    "seed": 2027
+  },
+  "calls": [
+    {
+      "tool": "get_task_state",
+      "error": false
+    },
+    {
+      "tool": "inspect_ligand",
+      "error": false
+    },
+    {
+      "tool": "read_pdb_entry",
+      "error": false
+    },
+    {
+      "tool": "read_uniprot_record",
+      "error": false
+    },
+    {
+      "tool": "search_assay_evidence",
+      "error": false
+    },
+    {
+      "tool": "edit_ligand",
+      "error": false
+    },
+    {
+      "tool": "evaluate_candidate",
+      "error": false
+    },
+    {
+      "tool": "review_failures",
+      "error": false
+    },
+    {
+      "tool": "edit_ligand",
+      "error": false
+    },
+    {
+      "tool": "evaluate_candidate",
+      "error": false
+    },
+    {
+      "tool": "inspect_contact_evidence",
+      "error": false
+    },
+    {
+      "tool": "inspect_pose_agreement",
+      "error": false
+    },
+    {
+      "tool": "check_candidate_assay",
+      "error": false
+    },
+    {
+      "tool": "submit_candidate",
+      "error": false
+    }
+  ],
+  "evidence": {
+    "train": 83,
+    "hits": 3,
+    "ligands": 1,
+    "groups": 3
+  },
+  "dataset": {
+    "counts": {
+      "train": 83,
+      "validation": 6,
+      "test": 12
+    },
+    "overlaps": {
+      "molecules": 0,
+      "compounds": 0,
+      "scaffolds": 0
+    },
+    "groups": 9,
+    "scaffolds": 26,
+    "molecules": 63
+  },
+  "experimentally_validated": false,
+  "insights": {
+    "model": "gpt-4.1-mini",
+    "sections": {
+      "result_en": "The submitted candidate cleared the search threshold with a gain of +2.169 kcal/mol. The gain reversed to −3.945 kcal/mol in the repeat run, so the improvement did not hold up. The candidate has no experimental validation.",
+      "result_zh": "提交候选在搜索时改善了 +2.169 kcal/mol，达到预设阈值。换种子复核后，改善值变为 −3.945 kcal/mol，首次改善未能复现。该候选尚无实验验证。",
+      "evidence_en": "The run made 14 calls to 12 of the 17 enabled tools. All three retrieved measurements concern one ligand across three assay groups, so they give limited evidence about other molecules.",
+      "evidence_zh": "本次运行从 17 种可用工具中调用了 12 种，共 14 次。检索到的 3 条测量来自 3 个测定分组，都指向同一个配体，对其他分子的支持有限。",
+      "training_en": "The 83 training records share no compound IDs, molecules or scaffolds with the held-out sets. Fine-tuning a tool-use model still requires a review of decision examples and permission to use the data.",
+      "training_zh": "83 条训练记录与留出集之间未发现重复的化合物编号、分子或骨架。用于工具调用微调前，仍需审核决策样本并核对数据使用权限。"
+    }
+  }
+}
